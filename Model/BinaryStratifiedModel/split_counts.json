@@ -1,0 +1,11 @@
+{
+  "train_rows": 65917,
+  "val_rows": 14125,
+  "test_rows": 14126,
+  "train_benign": 34998,
+  "train_malicious": 30919,
+  "val_benign": 7499,
+  "val_malicious": 6626,
+  "test_benign": 7500,
+  "test_malicious": 6626
+}

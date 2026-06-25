@@ -1,0 +1,16 @@
+class,precision,recall,f1,support
+BENIGN,0.8512684314044824,0.9972292176649115,0.9184861579885728,340698
+DoS Hulk,0.8324682584045356,0.6040151800457719,0.7000755477209771,34519
+Bot,0.0,0.0,0.0,293
+DDoS,0.0,0.0,0.0,19204
+DoS GoldenEye,0.0,0.0,0.0,1544
+DoS Slowhttptest,0.0,0.0,0.0,825
+DoS slowloris,0.0,0.0,0.0,870
+FTP-Patator,0.0,0.0,0.0,1190
+Heartbleed,0.0,0.0,0.0,1
+Infiltration,0.0,0.0,0.0,5
+PortScan,0.0,0.0,0.0,23821
+SSH-Patator,0.0,0.0,0.0,885
+Web Attack – Brute Force,0.0,0.0,0.0,226
+Web Attack – Sql Injection,0.0,0.0,0.0,3
+Web Attack – XSS,0.0,0.0,0.0,98

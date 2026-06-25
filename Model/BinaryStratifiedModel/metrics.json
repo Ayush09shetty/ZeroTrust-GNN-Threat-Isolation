@@ -1,0 +1,38 @@
+{
+  "threshold": 0.55,
+  "train": {
+    "accuracy": 0.9285009936738626,
+    "precision": 0.9843634481738873,
+    "recall": 0.8612503638539409,
+    "f1_score": 0.9187007296751825,
+    "roc_auc": 0.9669697134661916,
+    "false_negative_rate": 0.13874963614605906
+  },
+  "validation": {
+    "accuracy": 0.9505840707964601,
+    "precision": 0.9745437079731027,
+    "recall": 0.9186537881074555,
+    "f1_score": 0.9457737725295214,
+    "roc_auc": 0.9707295211551902,
+    "false_negative_rate": 0.08134621189254453
+  },
+  "test": {
+    "accuracy": 0.9395441030723488,
+    "precision": 0.9805194805194806,
+    "recall": 0.8887715061877453,
+    "f1_score": 0.9323939202026599,
+    "roc_auc": 0.9646069825938224,
+    "false_negative_rate": 0.11122849381225475
+  },
+  "split_counts": {
+    "train_rows": 65917,
+    "val_rows": 14125,
+    "test_rows": 14126,
+    "train_benign": 34998,
+    "train_malicious": 30919,
+    "val_benign": 7499,
+    "val_malicious": 6626,
+    "test_benign": 7500,
+    "test_malicious": 6626
+  }
+}
