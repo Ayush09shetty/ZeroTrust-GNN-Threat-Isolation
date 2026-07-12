@@ -1,0 +1,61 @@
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Packaging / build outputs
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Django / backend runtime files
+*.sqlite3
+db.sqlite3
+media/
+staticfiles/
+*.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Frontend dependencies and build output
+node_modules/
+coverage/
+dist-ssr/
+
+# Project dataset and generated ML artifacts
+Dataset/
+Model/**/*.pt
+Model/**/*.pkl
+Model/**/*.joblib
+Model/**/metrics.json
+Model/**/training_history.json
+Model/**/per_class_metrics.csv
+Model/**/split_counts.json
+Model/**/threshold_grid.json
+Model/**/class_weights.json
+
+# IDE / editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
