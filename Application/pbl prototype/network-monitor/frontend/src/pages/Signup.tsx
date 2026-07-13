@@ -1,4 +1,5 @@
-import { useState, FormEvent } from 'react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Shield, Mail, Lock, User } from 'lucide-react';
 import api from '../utils/api';
@@ -17,7 +18,7 @@ const Signup = () => {
     e.preventDefault();
     setError('');
     setSuccess('');
-    
+
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
@@ -49,58 +50,58 @@ const Signup = () => {
           <h2>Create Account</h2>
           <p>Join the Network Monitoring Center</p>
         </div>
-        
+
         {error && <div className="auth-error">{error}</div>}
         {success && <div className="auth-success">{success}</div>}
 
         <form onSubmit={handleSignup} className="auth-form">
           <div className="input-group">
             <User className="input-icon" size={18} />
-            <input 
-              type="text" 
-              placeholder="Full Name" 
+            <input
+              type="text"
+              placeholder="Full Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              required 
+              required
             />
           </div>
 
           <div className="input-group">
             <Mail className="input-icon" size={18} />
-            <input 
-              type="email" 
-              placeholder="Email address" 
+            <input
+              type="email"
+              placeholder="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required 
-            />
-          </div>
-          
-          <div className="input-group">
-            <Lock className="input-icon" size={18} />
-            <input 
-              type="password" 
-              placeholder="Password" 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required 
+              required
             />
           </div>
 
           <div className="input-group">
             <Lock className="input-icon" size={18} />
-            <input 
-              type="password" 
-              placeholder="Confirm Password" 
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required 
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
             />
           </div>
-          
+
+          <div className="input-group">
+            <Lock className="input-icon" size={18} />
+            <input
+              type="password"
+              placeholder="Confirm Password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+            />
+          </div>
+
           <button type="submit" className="btn-primary auth-submit">Sign Up</button>
         </form>
-        
+
         <div className="auth-footer">
           <p>Already have an account? <Link to="/login" className="glow-text-cyan">Login here</Link></p>
         </div>

@@ -1,4 +1,5 @@
-import { useState, useCallback, useRef, useEffect, FormEvent } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import type { FormEvent } from 'react';
 import ForceGraph2D from 'react-force-graph-2d';
 import { Maximize2, RefreshCw, Filter, Plus, X } from 'lucide-react';
 import './NetworkGraph.css';
@@ -16,26 +17,26 @@ const NetworkGraph = () => {
   // ── Colour map ─────────────────────────────────────────────────────────────
   const getNodeColor = (node: any): string => {
     switch (node.type) {
-      case 'router':  return '#ef4444';
-      case 'switch':  return '#8b5cf6';
-      case 'server':  return '#10b981';
-      case 'mobile':  return '#f59e0b';
+      case 'router': return '#ef4444';
+      case 'switch': return '#8b5cf6';
+      case 'server': return '#10b981';
+      case 'mobile': return '#f59e0b';
       case 'pc':
-      default:        return '#06b6d4';
+      default: return '#06b6d4';
     }
   };
 
   // ── Custom canvas renderer — circle + hostname + IP label ──────────────────
   const paintNode = useCallback((node: any, ctx: CanvasRenderingContext2D, globalScale: number) => {
-    const r     = NODE_R;
+    const r = NODE_R;
     const color = getNodeColor(node);
     // Show hostname if it differs from IP; always show IP below
     const label = node.name && node.name !== node.id ? node.name : '';
-    const ip    = String(node.id ?? '');
+    const ip = String(node.id ?? '');
 
     // Glow effect
     ctx.shadowColor = color;
-    ctx.shadowBlur  = 12;
+    ctx.shadowBlur = 12;
 
     // Circle fill
     ctx.beginPath();
@@ -45,7 +46,7 @@ const NetworkGraph = () => {
 
     // Circle border
     ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-    ctx.lineWidth   = 1.5;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
     ctx.shadowBlur = 0; // reset shadow before text
@@ -53,20 +54,20 @@ const NetworkGraph = () => {
     // Hostname above node (bold)
     if (label) {
       const fs = Math.max(10 / globalScale, 3);
-      ctx.font         = `bold ${fs}px Inter, sans-serif`;
-      ctx.textAlign    = 'center';
+      ctx.font = `bold ${fs}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillStyle    = 'rgba(255,255,255,0.92)';
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.fillText(label, node.x, node.y - r - 2);
     }
 
     // IP address below node — always rendered
     if (ip) {
       const fs = Math.max(9 / globalScale, 2.5);
-      ctx.font         = `${fs}px 'Courier New', monospace`;
-      ctx.textAlign    = 'center';
+      ctx.font = `${fs}px 'Courier New', monospace`;
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillStyle    = 'rgba(190,215,255,0.88)';
+      ctx.fillStyle = 'rgba(190,215,255,0.88)';
       ctx.fillText(ip, node.x, node.y + r + 2);
     }
   }, []);
@@ -104,7 +105,7 @@ const NetworkGraph = () => {
   const updateDimensions = useCallback(() => {
     if (containerRef.current) {
       setDimensions({
-        width:  containerRef.current.clientWidth,
+        width: containerRef.current.clientWidth,
         height: containerRef.current.clientHeight,
       });
     }
@@ -129,10 +130,10 @@ const NetworkGraph = () => {
     if (!newDevice.name) return;
 
     const newNode = {
-      id:   `man_${Date.now()}`,
+      id: `man_${Date.now()}`,
       name: newDevice.name,
       type: newDevice.type,
-      val:  ['server', 'router', 'switch'].includes(newDevice.type) ? 15 : 8,
+      val: ['server', 'router', 'switch'].includes(newDevice.type) ? 15 : 8,
     };
     const newLink = { source: newDevice.connectTo || newNode.id, target: newNode.id };
 
