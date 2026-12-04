@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Copy, RefreshCw, Key, Check, Eye, EyeOff } from 'lucide-react';
+import { Copy, RefreshCw, Key, Check, Eye, EyeOff, ShieldAlert } from 'lucide-react';
 import api from '../utils/api';
 import './SecuritySettings.css';
 
@@ -9,9 +9,13 @@ const SecuritySettings = () => {
   const [copied, setCopied] = useState(false);
   const [showKey, setShowKey] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [autoIsolation, setAutoIsolation] = useState(false);
+  const [policyLoading, setPolicyLoading] = useState(true);
+  const [policySaving, setPolicySaving] = useState(false);
 
   useEffect(() => {
     fetchCurrentKey();
+    fetchPolicySettings();
   }, []);
 
   const fetchCurrentKey = async () => {
@@ -23,6 +27,32 @@ const SecuritySettings = () => {
       console.error('Failed to fetch API key', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchPolicySettings = async () => {
+    try {
+      const response = await api.get('/security/policy-settings/');
+      setAutoIsolation(Boolean(response.data.auto_isolation_enabled));
+    } catch (err) {
+      console.error('Failed to fetch security policy settings', err);
+    } finally {
+      setPolicyLoading(false);
+    }
+  };
+
+  const toggleAutoIsolation = async () => {
+    const nextValue = !autoIsolation;
+    try {
+      setPolicySaving(true);
+      const response = await api.patch('/security/policy-settings/', {
+        auto_isolation_enabled: nextValue,
+      });
+      setAutoIsolation(Boolean(response.data.auto_isolation_enabled));
+    } catch (err) {
+      console.error('Failed to update automatic isolation setting', err);
+    } finally {
+      setPolicySaving(false);
     }
   };
 
@@ -129,6 +159,37 @@ const SecuritySettings = () => {
               </button>
             </div>
           )}
+        </div>
+      </div>
+
+      <div className="glass-card security-card policy-card">
+        <div className="card-header">
+          <div className="icon-wrapper warning-icon">
+            <ShieldAlert size={24} />
+          </div>
+          <div>
+            <h2>Zero Trust Response</h2>
+            <p className="card-subtitle">Control whether high-risk policy decisions create device isolation commands automatically.</p>
+          </div>
+        </div>
+        <div className="policy-toggle-row">
+          <div>
+            <strong>Automatic device isolation</strong>
+            <p className="card-subtitle">
+              {autoIsolation ? 'Enabled: high-risk detections can queue isolation commands.' : 'Disabled: detections are recorded for review only.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            className={`policy-toggle ${autoIsolation ? 'enabled' : ''}`}
+            onClick={toggleAutoIsolation}
+            disabled={policyLoading || policySaving}
+            aria-pressed={autoIsolation}
+            title={autoIsolation ? 'Disable automatic isolation' : 'Enable automatic isolation'}
+          >
+            <span className="policy-toggle-thumb" />
+            <span>{autoIsolation ? 'On' : 'Off'}</span>
+          </button>
         </div>
       </div>
     </div>

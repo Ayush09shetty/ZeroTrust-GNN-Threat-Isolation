@@ -30,13 +30,13 @@ class FlowAggregator:
         self.api_client = api_client
         self.interval = interval
         self.active_flows = {}
-        self.flow_timeout = max(interval, 30)
         self.running = False
         self.thread = None
 
     def _new_flow_state(self, pkt):
         ts = float(pkt["timestamp"])
         return {
+            "interface": pkt.get("interface", "Wi-Fi"),
             "src_ip": pkt["src_ip"],
             "dst_ip": pkt["dst_ip"],
             "src_port": int(pkt.get("src_port", 0)),
@@ -60,6 +60,12 @@ class FlowAggregator:
             "bwd_psh_flags": 0,
             "fwd_urg_flags": 0,
             "bwd_urg_flags": 0,
+            "icmp_requests": 0,
+            "icmp_replies": 0,
+            "http_requests": 0,
+            "http_get_requests": 0,
+            "http_methods": set(),
+            "http_uri_lengths": [],
             "flags": {"F": 0, "S": 0, "R": 0, "P": 0, "A": 0, "U": 0, "C": 0, "E": 0},
             "init_win_fwd": 0,
             "init_win_bwd": 0,
@@ -162,6 +168,22 @@ class FlowAggregator:
                 if flag in flags:
                     flow["flags"][flag] += 1
 
+            icmp_type = pkt.get("icmp_type")
+            if str(icmp_type) == "8":
+                flow["icmp_requests"] += 1
+            elif str(icmp_type) == "0":
+                flow["icmp_replies"] += 1
+
+            http_method = str(pkt.get("http_method", "")).upper()
+            if http_method:
+                flow["http_requests"] += 1
+                flow["http_methods"].add(http_method)
+                if http_method == "GET":
+                    flow["http_get_requests"] += 1
+                uri_length = int(pkt.get("http_uri_length", 0) or 0)
+                if uri_length > 0:
+                    flow["http_uri_lengths"].append(uri_length)
+
             if direction == "fwd":
                 flow["fwd_packets"] += 1
                 flow["fwd_bytes"] += pkt_bytes
@@ -238,9 +260,11 @@ class FlowAggregator:
         bwd_avg_bulk_rate = float(bwd_bulk["bytes"]) / float(bwd_bulk["duration"]) if bwd_bulk["duration"] > 0 else 0.0
 
         payload = {
+            "interface": flow.get("interface", "Wi-Fi"),
             "src_ip": flow["src_ip"],
             "dst_ip": flow["dst_ip"],
             "protocol": str(flow["protocol_num"]),
+            "timestamp": flow["first_ts"],
             "Source Port": flow["src_port"],
             "Destination Port": flow["dst_port"],
             "Protocol": flow["protocol_num"],
@@ -259,6 +283,10 @@ class FlowAggregator:
             "Bwd Packet Length Std": bwd_std,
             "Flow Bytes/s": _safe_rate(total_bytes, flow_duration_s),
             "Flow Packets/s": _safe_rate(total_packets, flow_duration_s),
+            "packets_per_sec": _safe_rate(total_packets, flow_duration_s),
+            "bytes_per_sec": _safe_rate(total_bytes, flow_duration_s),
+            "total_packets": total_packets,
+            "total_bytes": total_bytes,
             "Flow IAT Mean": flow_iat_mean,
             "Flow IAT Std": flow_iat_std,
             "Flow IAT Max": flow_iat_max,
@@ -322,49 +350,54 @@ class FlowAggregator:
             "Idle Min": idle_min,
             "packets": total_packets,
             "bytes": total_bytes,
-            "flow_duration": flow_duration,
+            "flow_duration": flow_duration_s,
             "source_port": flow["src_port"],
             "destination_port": flow["dst_port"],
+            "tcp_syn": flow["flags"]["S"],
+            "tcp_ack": flow["flags"]["A"],
+            "tcp_fin": flow["flags"]["F"],
+            "icmp_requests": flow["icmp_requests"],
+            "icmp_replies": flow["icmp_replies"],
+            "http_requests": flow["http_requests"],
+            "http_get_requests": flow["http_get_requests"],
+            "http_unique_methods": len(flow["http_methods"]),
+            "avg_uri_length": (
+                float(statistics.mean(flow["http_uri_lengths"]))
+                if flow["http_uri_lengths"] else 0.0
+            ),
+            "max_uri_length": max(flow["http_uri_lengths"], default=0),
         }
 
         # Dataset includes duplicate Fwd Header Length column. Keep a mirrored value for compatibility.
         payload["Fwd Header Length Duplicate"] = payload["Fwd Header Length"]
         return payload
 
-    def _collect_expired(self):
-        now = time.time()
-        expired = []
-        active_keys = []
-        for key, flow in self.active_flows.items():
-            if (now - flow["last_ts"]) >= self.flow_timeout:
-                expired.append(flow)
-            else:
-                active_keys.append(key)
-
-        self.active_flows = {key: self.active_flows[key] for key in active_keys}
-        return expired
-
-    def _flush_and_send(self):
-        if not self.active_flows:
-            return
-
-        expired_flows = self._collect_expired()
-        if not expired_flows:
-            return
-
-        payload = [self._flow_to_payload(flow) for flow in expired_flows]
-        if payload:
-            agent_logger.info(f"{len(payload)} traffic flow logs sent to backend")
-            self.api_client.post_traffic_logs(payload)
-
-    def _flush_all_and_send(self):
+    def _flush_all_and_send(self, window_start=None, window_end=None):
         if not self.active_flows:
             return
         payload = [self._flow_to_payload(flow) for flow in self.active_flows.values()]
         self.active_flows.clear()
+
+        source_ports = {}
+        ssh_connections = {}
+        for flow in payload:
+            source_ip = flow["src_ip"]
+            source_ports.setdefault(source_ip, set()).add(int(flow["source_port"]))
+            if int(flow["destination_port"]) == 22:
+                ssh_connections[source_ip] = ssh_connections.get(source_ip, 0) + int(flow["tcp_syn"])
+
+        for flow in payload:
+            source_ip = flow["src_ip"]
+            flow["unique_source_ports"] = len(source_ports[source_ip])
+            flow["ssh_connections"] = ssh_connections.get(source_ip, 0)
+            if window_start is not None:
+                flow["window_start"] = window_start
+            if window_end is not None:
+                flow["window_end"] = window_end
+
         if payload:
-            agent_logger.info(f"{len(payload)} traffic flow logs sent to backend (final flush)")
-            self.api_client.post_traffic_logs(payload)
+            if self.api_client.post_traffic_logs(payload):
+                agent_logger.info(f"{len(payload)} temporal window flows accepted by backend")
 
     def start(self):
         if self.running:
@@ -373,10 +406,13 @@ class FlowAggregator:
         agent_logger.info(f"Starting flow aggregator (interval={self.interval}s)")
 
         def loop():
+            window_start = time.time()
             while self.running:
                 time.sleep(self.interval)
                 self.process_queue()
-                self._flush_and_send()
+                window_end = time.time()
+                self._flush_all_and_send(window_start, window_end)
+                window_start = window_end
 
         self.thread = threading.Thread(target=loop, daemon=True)
         self.thread.start()

@@ -12,6 +12,13 @@ class ThreatAlertSerializer(serializers.ModelSerializer):
             "source_ip",
             "target_ip",
             "risk_score",
+            "confidence",
+            "decision",
+            "decision_reason",
+            "gnn_score",
+            "behavioral_score",
+            "asset_score",
+            "context_score",
             "protocol",
             "timestamp",
         ]

@@ -13,7 +13,7 @@ from utils.logger import agent_logger
 
 # Scan interval: every 2 minutes
 SCAN_INTERVAL = 120
-FLOW_AGGREGATION_INTERVAL = 20
+FLOW_AGGREGATION_INTERVAL = 5
 
 class UILogHandler(logging.Handler):
     def __init__(self, dashboard):
@@ -60,6 +60,7 @@ class AgentCore:
         self.sniffer.stop()
         self.aggregator.stop()
         self.executor.stop()
+        self.scanner.stop_periodic_scan()
         self.running = False
         agent_logger.info("Agent stopped.")
 

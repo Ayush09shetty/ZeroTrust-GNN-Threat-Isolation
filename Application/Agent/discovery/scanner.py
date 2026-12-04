@@ -9,6 +9,8 @@ from utils.logger import agent_logger
 class DeviceScanner:
     def __init__(self, api_client):
         self.api_client = api_client
+        self._scan_stop_event = threading.Event()
+        self._scan_thread = None
         try:
             self.nm = nmap.PortScanner()
         except Exception:
@@ -75,7 +77,12 @@ class DeviceScanner:
                     vendor = ''
                     if mac and 'vendor' in self.nm[host] and mac in self.nm[host]['vendor']:
                         vendor = self.nm[host]['vendor'][mac]
-                    hostname = self.nm[host].hostname() or host
+                    hostname = self.nm[host].hostname()
+                    if not hostname:
+                        try:
+                            hostname = socket.gethostbyaddr(host)[0]
+                        except (socket.herror, socket.gaierror, OSError):
+                            hostname = socket.gethostname() if host == local_ip else host
                     devices.append({
                         "ip":       host,
                         "mac":      mac,
@@ -98,7 +105,7 @@ class DeviceScanner:
                 devices.append({
                     "ip":       gateway_ip,
                     "mac":      "",
-                    "hostname": "gateway",
+                    "hostname": "Router",
                     "vendor":   "Router",
                 })
 
@@ -138,9 +145,19 @@ class DeviceScanner:
             return []
 
     def start_periodic_scan(self, interval=300):
-        def loop():
-            self.scan()
-            threading.Timer(interval, loop).start()
+        if self._scan_thread and self._scan_thread.is_alive():
+            return
 
-        loop()
+        self._scan_stop_event.clear()
+
+        def loop():
+            while not self._scan_stop_event.is_set():
+                self.scan()
+                self._scan_stop_event.wait(interval)
+
+        self._scan_thread = threading.Thread(target=loop, daemon=True)
+        self._scan_thread.start()
+
+    def stop_periodic_scan(self):
+        self._scan_stop_event.set()
 

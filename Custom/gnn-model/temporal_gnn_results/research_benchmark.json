@@ -1,0 +1,373 @@
+{
+  "evaluation": {
+    "model": "EdgeAwareTemporalGNN",
+    "claim_scope": "local reproduction/benchmark of saved repository artifacts; not an external validation",
+    "benchmark_timestamp_utc": "2026-10-06T14:37:44.234096+00:00",
+    "python_version": "3.11.0",
+    "numpy_version": "2.4.6",
+    "pandas_version": "3.0.5",
+    "scikit_learn_version": "1.9.0",
+    "pytorch_version": "2.13.0+cpu",
+    "torch_geometric_version": "2.8.0.post1",
+    "device": "cpu",
+    "cuda_available": false,
+    "cuda_device": null,
+    "host_platform": "Windows-10-10.0.26300-SP0",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "logical_cpu_count": 16,
+    "artifact_sha256": {
+      "temporal_graphs": "7641d0eb56f701be2d510e55f15b8460c2d41e585af857e32b7053b280e03cac",
+      "model_checkpoint": "337db450b324f4ed9071476861e6f6c37d17b1831fa4a03af6102476dfc9a68a",
+      "training_normalization": "6418b65bad549f231e859450e3648bca434e1a9eec076bf88a9d35964835d038",
+      "source_flow_csv": "feb39efc779ac16d7e9e2c4b0f1cb2bee49053522f694997fc0a70f4a59882a2"
+    },
+    "dataset_graphs": 593,
+    "split_graphs": {
+      "train": 336,
+      "validation": 95,
+      "test": 162
+    },
+    "split_experiments": {
+      "train": 21,
+      "validation": 7,
+      "test": 7
+    },
+    "test_experiment_ids": [
+      "BF_002",
+      "DOS_003",
+      "DOS_007",
+      "LAT_006",
+      "RECON_006",
+      "WEB_002",
+      "servers_benign"
+    ],
+    "test_class_support": {
+      "BENIGN": 57,
+      "RECONNAISSANCE": 1,
+      "BRUTE_FORCE": 10,
+      "DOS": 24,
+      "WEB_ATTACK": 9,
+      "LATERAL_MOVEMENT": 61
+    },
+    "saved_prediction_reproduction": {
+      "matches_saved_test_predictions": true,
+      "compared_graphs": 162,
+      "mismatch_count": 0
+    },
+    "classification": {
+      "accuracy": 0.9938271604938271,
+      "macro_f1": 0.9905885658098047,
+      "weighted_f1": 0.9939468194138793,
+      "per_class": {
+        "BENIGN": {
+          "precision": 1.0,
+          "recall": 0.9824561403508771,
+          "f1-score": 0.9911504424778761,
+          "support": 57.0
+        },
+        "RECONNAISSANCE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1.0
+        },
+        "BRUTE_FORCE": {
+          "precision": 0.9090909090909091,
+          "recall": 1.0,
+          "f1-score": 0.9523809523809523,
+          "support": 10.0
+        },
+        "DOS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 24.0
+        },
+        "WEB_ATTACK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 9.0
+        },
+        "LATERAL_MOVEMENT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 61.0
+        },
+        "accuracy": 0.9938271604938271,
+        "macro avg": {
+          "precision": 0.9848484848484849,
+          "recall": 0.9970760233918128,
+          "f1-score": 0.9905885658098047,
+          "support": 162.0
+        },
+        "weighted avg": {
+          "precision": 0.9943883277216611,
+          "recall": 0.9938271604938271,
+          "f1-score": 0.9939468194138793,
+          "support": 162.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          56,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          10,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          24,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          61
+        ]
+      ],
+      "confidence_intervals": "not calculated"
+    }
+  },
+  "graph_construction": {
+    "status": "measured",
+    "scope": "build_window_graph only; CSV loading, preprocessing, and window grouping excluded",
+    "window_seconds": 5,
+    "test_windows_rebuilt": 162,
+    "latency_ms_per_window": {
+      "sample_count": 162,
+      "mean": 5.315734568015345,
+      "p50": 3.463049999481882,
+      "p95": 11.714424999263429,
+      "p99": 13.900266998571157,
+      "min": 2.752400003373623,
+      "max": 15.317099998355843
+    },
+    "mean_nodes_per_window": 4.481481481481482,
+    "mean_edges_per_window": 4.932098765432099
+  },
+  "offline_vs_serving_graph_parity": {
+    "status": "measured",
+    "compared_test_graphs": 162,
+    "node_feature_mismatch_graphs": 0,
+    "edge_feature_mismatch_graphs": 0,
+    "edge_topology_mismatch_graphs": 0,
+    "maximum_absolute_node_feature_difference": 0.0,
+    "maximum_absolute_edge_feature_difference": 9.5367431640625e-07,
+    "input_scope": "raw held-out CSV edge features, not features produced by the live packet agent"
+  },
+  "inference": {
+    "status": "measured",
+    "device": "cpu",
+    "graph_count": 162,
+    "warmup_iterations": 20,
+    "latency_repeats_per_graph": 5,
+    "forward_only_latency_ms_per_graph": {
+      "sample_count": 810,
+      "mean": 0.5193051851816608,
+      "p50": 0.43599999844445847,
+      "p95": 1.0419199987154568,
+      "p99": 1.2424619998637347,
+      "min": 0.3526999971654732,
+      "max": 1.5571999974781647
+    },
+    "normalization_transfer_and_forward_latency_ms_per_graph": {
+      "sample_count": 810,
+      "mean": 0.6583813580046235,
+      "p50": 0.5891000000701752,
+      "p95": 1.223399998707464,
+      "p99": 1.5600900002391425,
+      "min": 0.4664000007323921,
+      "max": 1.988200001505902
+    },
+    "sequential_forward_throughput_graphs_per_second": 1977.6283841469112,
+    "throughput_scope": "prebuilt, normalized test graphs; model scoring only; excludes capture, graph construction, API, queueing, and isolation",
+    "end_to_end_streaming_throughput": {
+      "status": "not_measured",
+      "reason": "This benchmark replays finite saved graph windows; it does not capture a live packet/flow stream."
+    }
+  },
+  "response_and_containment": {
+    "command_delivery_latency": {
+      "status": "not_measured",
+      "reason": "The temporal GNN benchmark has no live agent, network enforcement probe, or matched attack/no-isolation trial."
+    },
+    "isolation_enforcement_latency": {
+      "status": "not_measured",
+      "reason": "The temporal GNN benchmark has no live agent, network enforcement probe, or matched attack/no-isolation trial."
+    },
+    "isolation_success_rate": {
+      "status": "not_measured",
+      "reason": "The temporal GNN benchmark has no live agent, network enforcement probe, or matched attack/no-isolation trial."
+    },
+    "false_isolation_rate": {
+      "status": "not_measured",
+      "reason": "The temporal GNN benchmark has no live agent, network enforcement probe, or matched attack/no-isolation trial."
+    },
+    "false_isolation_recovery_time": {
+      "status": "not_measured",
+      "reason": "The temporal GNN benchmark has no live agent, network enforcement probe, or matched attack/no-isolation trial."
+    },
+    "containment_success": {
+      "status": "not_measured",
+      "reason": "The temporal GNN benchmark has no live agent, network enforcement probe, or matched attack/no-isolation trial."
+    },
+    "propagation_reduction": {
+      "status": "not_measured",
+      "reason": "The temporal GNN benchmark has no live agent, network enforcement probe, or matched attack/no-isolation trial."
+    }
+  },
+  "reproducibility_notes": [
+    "The test split is recreated with train_temporal_gnn.split_indices and must match saved test_predictions.csv.",
+    "Saved train-split normalization statistics are checked against a fresh calculation before evaluation.",
+    "Latency is local process timing and must not be presented as deployed end-to-end latency.",
+    "No confidence intervals are computed; test windows from the same experiment are not independent trials."
+  ],
+  "live_http_api": {
+    "status": "measured",
+    "url": "http://127.0.0.1:8001",
+    "health": {
+      "status": "ok",
+      "classes": [
+        "BENIGN",
+        "DDoS",
+        "DoS Hulk",
+        "PortScan"
+      ],
+      "device": "cpu",
+      "temporal_gnn_enabled": true,
+      "temporal_classes": [
+        "BENIGN",
+        "RECONNAISSANCE",
+        "BRUTE_FORCE",
+        "DOS",
+        "WEB_ATTACK",
+        "LATERAL_MOVEMENT"
+      ]
+    },
+    "request_count": 162,
+    "warmup_requests_excluded": 5,
+    "request_scope": "localhost HTTP round trip including JSON serialization, service graph construction, normalization, model inference, and response parsing",
+    "input_scope": "five-second held-out windows reconstructed from raw dataset rows and sent with all training edge features",
+    "agent_payload_comparability": "partially aligned: the agent now emits five-second windows and derives SSH/source-port context; HTTP parsing only sees complete plaintext request lines, and live capture window/feature distributions still require validation",
+    "http_round_trip_latency_ms": {
+      "sample_count": 162,
+      "mean": 3.7493481481143123,
+      "p50": 3.8138499985507224,
+      "p95": 4.66005500038591,
+      "p99": 4.849193000300146,
+      "min": 2.3236999986693263,
+      "max": 5.235500000708271
+    },
+    "sequential_http_window_throughput_per_second": 262.4240792555573,
+    "dataset_replay_classification": {
+      "accuracy": 0.9938271604938271,
+      "macro_f1": 0.9905885658098047,
+      "weighted_f1": 0.9939468194138793,
+      "per_class": {
+        "BENIGN": {
+          "precision": 1.0,
+          "recall": 0.9824561403508771,
+          "f1-score": 0.9911504424778761,
+          "support": 57.0
+        },
+        "RECONNAISSANCE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1.0
+        },
+        "BRUTE_FORCE": {
+          "precision": 0.9090909090909091,
+          "recall": 1.0,
+          "f1-score": 0.9523809523809523,
+          "support": 10.0
+        },
+        "DOS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 24.0
+        },
+        "WEB_ATTACK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 9.0
+        },
+        "LATERAL_MOVEMENT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 61.0
+        },
+        "accuracy": 0.9938271604938271,
+        "macro avg": {
+          "precision": 0.9848484848484849,
+          "recall": 0.9970760233918128,
+          "f1-score": 0.9905885658098047,
+          "support": 162.0
+        },
+        "weighted avg": {
+          "precision": 0.9943883277216611,
+          "recall": 0.9938271604938271,
+          "f1-score": 0.9939468194138793,
+          "support": 162.0
+        }
+      }
+    },
+    "agreement_with_offline_predictions": {
+      "matches": 162,
+      "compared": 162
+    },
+    "live_offline_disagreements": [],
+    "dataset_label_errors": [
+      {
+        "experiment_id": "servers_benign",
+        "window_id": 27,
+        "expected": "BENIGN",
+        "offline_model": "BRUTE_FORCE",
+        "live_api": "BRUTE_FORCE"
+      }
+    ],
+    "not_measured": [
+      "live agent-to-Django command delivery",
+      "firewall enforcement and verified connectivity change",
+      "containment and propagation reduction",
+      "live packet capture throughput"
+    ]
+  }
+}

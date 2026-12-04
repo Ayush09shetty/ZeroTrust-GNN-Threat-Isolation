@@ -16,11 +16,30 @@ class AgentAPIKey(models.Model):
         return f"{self.user.email} - {self.api_key[:12]}..."
 
 
+class SecurityPolicySettings(models.Model):
+    auto_isolation_enabled = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Security policy settings"
+        verbose_name_plural = "Security policy settings"
+
+    def __str__(self):
+        return f"Automatic isolation: {'on' if self.auto_isolation_enabled else 'off'}"
+
+
 class ThreatAlert(models.Model):
     attack_type = models.CharField(max_length=128)
     source_ip = models.GenericIPAddressField(db_index=True)
     target_ip = models.GenericIPAddressField(db_index=True)
     risk_score = models.FloatField(default=0.0)
+    confidence = models.FloatField(default=0.0)
+    decision = models.CharField(max_length=16, default="MONITOR")
+    decision_reason = models.TextField(blank=True, default="")
+    gnn_score = models.FloatField(default=0.0)
+    behavioral_score = models.FloatField(default=0.0)
+    asset_score = models.FloatField(default=0.0)
+    context_score = models.FloatField(default=0.0)
     protocol = models.CharField(max_length=32, blank=True, default="")
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
 

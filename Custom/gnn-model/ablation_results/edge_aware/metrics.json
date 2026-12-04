@@ -1,0 +1,62 @@
+{
+  "variant": "edge_aware",
+  "description": "9 node features plus 23 edge features",
+  "node_features": 9,
+  "edge_features": 23,
+  "best_epoch": 13,
+  "best_validation_macro_f1": 0.9917460317460317,
+  "test_accuracy": 0.9938271604938271,
+  "test_macro_f1": 0.9905885658098047,
+  "test_weighted_f1": 0.9939468194138793,
+  "classification_report": {
+    "BENIGN": {
+      "precision": 1.0,
+      "recall": 0.9824561403508771,
+      "f1-score": 0.9911504424778761,
+      "support": 57.0
+    },
+    "RECONNAISSANCE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "BRUTE_FORCE": {
+      "precision": 0.9090909090909091,
+      "recall": 1.0,
+      "f1-score": 0.9523809523809523,
+      "support": 10.0
+    },
+    "DOS": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 24.0
+    },
+    "WEB_ATTACK": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 9.0
+    },
+    "LATERAL_MOVEMENT": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 61.0
+    },
+    "accuracy": 0.9938271604938271,
+    "macro avg": {
+      "precision": 0.9848484848484849,
+      "recall": 0.9970760233918128,
+      "f1-score": 0.9905885658098047,
+      "support": 162.0
+    },
+    "weighted avg": {
+      "precision": 0.9943883277216611,
+      "recall": 0.9938271604938271,
+      "f1-score": 0.9939468194138793,
+      "support": 162.0
+    }
+  }
+}

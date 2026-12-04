@@ -41,6 +41,11 @@ Application/Agent/venv/
 # Dataset
 Dataset/
 
+# Generated network captures and flow datasets
+Custom/zaso-dataset/captures/
+Custom/zaso-dataset/flows/*.csv
+Custom/zaso-dataset/csv
+
 # Python cache
 __pycache__/
 *.pyc

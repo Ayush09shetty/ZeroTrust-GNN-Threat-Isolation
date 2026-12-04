@@ -1,0 +1,11 @@
+{
+  "graphs_checked": 593,
+  "forbidden_edge_features": [],
+  "label_in_edge_features": false,
+  "experiment_id_in_edge_features": false,
+  "window_id_in_edge_features": false,
+  "timestamp_in_edge_features": false,
+  "all_tensors_finite": true,
+  "node_feature_count": 9,
+  "edge_feature_count": 23
+}

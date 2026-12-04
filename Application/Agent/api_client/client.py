@@ -119,3 +119,18 @@ class APIClient:
         except Exception as e:
             agent_logger.error(f"Failed to fetch commands: {e}")
             return []
+
+    def complete_command(self, command_id, completed=True):
+        if not self.token and not self.authenticate():
+            return False
+        try:
+            response = requests.post(
+                f"{self.base_url}/api/agent/commands/{command_id}/complete",
+                json={"completed": completed},
+                headers=self._get_headers(),
+                timeout=self.default_timeout,
+            )
+            return response.status_code == 200
+        except Exception as e:
+            agent_logger.error(f"Failed to complete command {command_id}: {e}")
+            return False

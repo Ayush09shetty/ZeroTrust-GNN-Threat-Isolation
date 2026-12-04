@@ -1,7 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import type { FormEvent } from 'react';
 import ForceGraph2D from 'react-force-graph-2d';
-import { Maximize2, RefreshCw, Filter, Plus, X } from 'lucide-react';
+import { Maximize2, RefreshCw } from 'lucide-react';
 import './NetworkGraph.css';
 
 const NODE_R = 5; // base node radius in canvas pixels
@@ -10,8 +9,6 @@ const NetworkGraph = () => {
   const fgRef = useRef<any>(null);
   const [data, setData] = useState<{ nodes: any[]; links: any[] }>({ nodes: [], links: [] });
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [newDevice, setNewDevice] = useState({ name: '', type: 'pc', connectTo: '' });
   const containerRef = useRef<HTMLDivElement>(null);
 
   // ── Colour map ─────────────────────────────────────────────────────────────
@@ -124,28 +121,6 @@ const NetworkGraph = () => {
     fgRef.current?.zoom(4, 1500);
   }, []);
 
-  // ── Add device (local UI only) ─────────────────────────────────────────────
-  const handleAddDevice = (e: FormEvent) => {
-    e.preventDefault();
-    if (!newDevice.name) return;
-
-    const newNode = {
-      id: `man_${Date.now()}`,
-      name: newDevice.name,
-      type: newDevice.type,
-      val: ['server', 'router', 'switch'].includes(newDevice.type) ? 15 : 8,
-    };
-    const newLink = { source: newDevice.connectTo || newNode.id, target: newNode.id };
-
-    setData(prev => ({ nodes: [...prev.nodes, newNode], links: [...prev.links, newLink] }));
-    setNewDevice({ name: '', type: 'pc', connectTo: '' });
-    setIsAddModalOpen(false);
-  };
-
-  const connectableNodes = data.nodes.filter(n =>
-    n.type === 'router' || n.type === 'switch' || n.type === 'server'
-  );
-
   return (
     <div className="graph-page-container">
       <div className="graph-header glass-panel">
@@ -155,14 +130,8 @@ const NetworkGraph = () => {
         </div>
 
         <div className="graph-controls">
-          <button className="control-btn accent" onClick={() => setIsAddModalOpen(true)} title="Add Device">
-            <Plus size={18} />
-          </button>
           <button className="control-btn" onClick={fetchTopology} title="Refresh Data">
             <RefreshCw size={18} />
-          </button>
-          <button className="control-btn" title="Filter Nodes">
-            <Filter size={18} />
           </button>
           <button className="control-btn" onClick={() => fgRef.current?.zoomToFit(400)} title="Fit to Screen">
             <Maximize2 size={18} />
@@ -213,58 +182,6 @@ const NetworkGraph = () => {
         </div>
       </div>
 
-      {isAddModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content glass-card">
-            <div className="modal-header">
-              <h3>Add New Device</h3>
-              <button className="close-btn" onClick={() => setIsAddModalOpen(false)}>
-                <X size={20} />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddDevice} className="add-device-form">
-              <div className="form-group">
-                <label>Device Name</label>
-                <input
-                  type="text"
-                  value={newDevice.name}
-                  onChange={e => setNewDevice({ ...newDevice, name: e.target.value })}
-                  placeholder="e.g. Workstation-12"
-                  autoFocus
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Device Type</label>
-                <select value={newDevice.type} onChange={e => setNewDevice({ ...newDevice, type: e.target.value })}>
-                  <option value="pc">PC / Desktop</option>
-                  <option value="mobile">Mobile Device</option>
-                  <option value="server">Server</option>
-                  <option value="router">Router</option>
-                  <option value="switch">Switch</option>
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label>Connect To</label>
-                <select value={newDevice.connectTo} onChange={e => setNewDevice({ ...newDevice, connectTo: e.target.value })}>
-                  <option value="">— None —</option>
-                  {connectableNodes.map(node => (
-                    <option key={node.id} value={node.id}>{node.name} ({node.type})</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="form-actions">
-                <button type="button" className="btn-secondary" onClick={() => setIsAddModalOpen(false)}>Cancel</button>
-                <button type="submit" className="btn-primary">Add Device</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

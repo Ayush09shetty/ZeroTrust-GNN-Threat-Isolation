@@ -1,5 +1,8 @@
 from datetime import timedelta
 
+import requests
+
+from django.conf import settings
 from django.db.models import Q
 from django.db.utils import ProgrammingError, OperationalError
 from django.utils import timezone
@@ -8,7 +11,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from security.models import IsolationCommand, ThreatAlert
+from security.models import IsolationCommand, SecurityPolicySettings, ThreatAlert
+
+from security.risk_policy import calculate_risk
 
 from .models import Device, FlowLog, NetworkTrafficLog
 from .neo4j_client import neo4j_client
@@ -16,10 +21,34 @@ from .serializers import DeviceSerializer, FlowLogSerializer
 
 # How long (seconds) a single Neo4j transaction may run before being aborted
 _TX_TIMEOUT = 4
+_MODEL_TIMEOUT = 10
 
 
 def _no_db_response():
     return Response({"detail": "Graph database unavailable"}, status=503)
+
+
+def _friendly_device_name(ip: str, hostname: str = "", vendor: str = "") -> str:
+    candidate = str(hostname or "").strip()
+    vendor_name = str(vendor or "").strip()
+    lowered_candidate = candidate.lower()
+    lowered_vendor = vendor_name.lower()
+
+    if lowered_candidate in {"gateway", "router", "default gateway"}:
+        return "Router"
+    if candidate and candidate != ip and lowered_candidate not in {"unknown", "unknown device", "network device"}:
+        return candidate
+    if any(term in lowered_vendor for term in ("router", "switch", "cisco", "netgear", "tp-link", "ubiquiti")):
+        return "Router"
+    if any(term in lowered_vendor for term in ("dell", "lenovo", "hewlett", "hp", "asus", "acer", "microsoft")):
+        return "Laptop / Desktop"
+    if any(term in lowered_vendor for term in ("apple", "samsung", "google", "xiaomi", "oneplus", "motorola")):
+        return "Mobile Device"
+    if ip.rsplit(".", 1)[-1] in {"1", "254"} and ip.count(".") == 3:
+        return "Router"
+    if vendor_name:
+        return f"{vendor_name} Device"
+    return "Network Device"
 
 
 def _seconds_from_time_range(time_range: str):
@@ -60,6 +89,126 @@ def _protocol_filter_query(protocol: str):
     return Q(protocol__in=candidates) | Q(protocol__iexact=normalized)
 
 
+def _flow_to_model_payload(flow: dict) -> dict:
+    feature_names = [
+        "Source Port",
+        "Destination Port",
+        "Protocol",
+        "Flow Duration",
+        "Total Fwd Packets",
+        "Total Backward Packets",
+        "Total Length of Fwd Packets",
+        "Total Length of Bwd Packets",
+        "Fwd Packet Length Max",
+        "Fwd Packet Length Min",
+        "Fwd Packet Length Mean",
+        "Fwd Packet Length Std",
+        "Bwd Packet Length Max",
+        "Bwd Packet Length Min",
+        "Bwd Packet Length Mean",
+        "Bwd Packet Length Std",
+        "Flow Bytes/s",
+        "Flow Packets/s",
+        "Flow IAT Mean",
+        "Flow IAT Std",
+        "Flow IAT Max",
+        "Flow IAT Min",
+        "Fwd IAT Total",
+        "Fwd IAT Mean",
+        "Fwd IAT Std",
+        "Fwd IAT Max",
+        "Fwd IAT Min",
+        "Bwd IAT Total",
+        "Bwd IAT Mean",
+        "Bwd IAT Std",
+        "Bwd IAT Max",
+        "Bwd IAT Min",
+        "Fwd PSH Flags",
+        "Bwd PSH Flags",
+        "Fwd URG Flags",
+        "Bwd URG Flags",
+        "Fwd Header Length",
+        "Bwd Header Length",
+        "Fwd Packets/s",
+        "Bwd Packets/s",
+        "Min Packet Length",
+        "Max Packet Length",
+        "Packet Length Mean",
+        "Packet Length Std",
+        "Packet Length Variance",
+        "FIN Flag Count",
+        "SYN Flag Count",
+        "RST Flag Count",
+        "PSH Flag Count",
+        "ACK Flag Count",
+        "URG Flag Count",
+        "CWE Flag Count",
+        "ECE Flag Count",
+        "Down/Up Ratio",
+        "Average Packet Size",
+        "Avg Fwd Segment Size",
+        "Avg Bwd Segment Size",
+        "Fwd Header Length.1",
+        "Fwd Avg Bytes/Bulk",
+        "Fwd Avg Packets/Bulk",
+        "Fwd Avg Bulk Rate",
+        "Bwd Avg Bytes/Bulk",
+        "Bwd Avg Packets/Bulk",
+        "Bwd Avg Bulk Rate",
+        "Subflow Fwd Packets",
+        "Subflow Fwd Bytes",
+        "Subflow Bwd Packets",
+        "Subflow Bwd Bytes",
+        "Init_Win_bytes_forward",
+        "Init_Win_bytes_backward",
+        "act_data_pkt_fwd",
+        "min_seg_size_forward",
+        "Active Mean",
+        "Active Std",
+        "Active Max",
+        "Active Min",
+        "Idle Mean",
+        "Idle Std",
+        "Idle Max",
+        "Idle Min",
+    ]
+
+    payload = {feature_name: flow.get(feature_name, 0.0) for feature_name in feature_names}
+    payload["Source IP"] = flow.get("src_ip") or flow.get("source_ip") or "0.0.0.0"
+    payload["Destination IP"] = flow.get("dst_ip") or flow.get("destination_ip") or "0.0.0.0"
+    payload["Fwd Header Length.1"] = flow.get("Fwd Header Length.1", flow.get("Fwd Header Length", 0.0))
+    return payload
+
+
+def _predict_flow(flow: dict) -> dict | None:
+    model_service_url = getattr(settings, "MODEL_SERVICE_URL", "http://127.0.0.1:8001").rstrip("/")
+    try:
+        response = requests.post(
+            f"{model_service_url}/predict",
+            json=_flow_to_model_payload(flow),
+            timeout=_MODEL_TIMEOUT,
+        )
+        response.raise_for_status()
+        return response.json()
+    except Exception:
+        return None
+
+
+def _predict_temporal_window(flows: list[dict]) -> dict | None:
+    model_service_url = getattr(settings, "MODEL_SERVICE_URL", "http://127.0.0.1:8001").rstrip("/")
+    try:
+        response = requests.post(
+            f"{model_service_url}/predict-temporal",
+            json={"flows": flows},
+            timeout=_MODEL_TIMEOUT,
+        )
+        response.raise_for_status()
+        result = response.json()
+        return result if result.get("predicted_class") else None
+    except Exception:
+        return None
+
+
 class DevicesView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -68,6 +217,11 @@ class DevicesView(APIView):
         if not queryset.exists():
             self._seed_from_topology()
             queryset = Device.objects.all().order_by("-last_seen")
+        for device in queryset:
+            friendly_name = _friendly_device_name(device.ip, device.name, device.vendor)
+            if device.name != friendly_name:
+                device.name = friendly_name
+                device.save(update_fields=["name"])
         return Response({"devices": DeviceSerializer(queryset, many=True).data})
 
     def _seed_from_topology(self):
@@ -85,7 +239,11 @@ class DevicesView(APIView):
                         if not ip:
                             continue
 
-                        hostname = node.get("hostname") or node.get("name") or ip
+                        hostname = _friendly_device_name(
+                            ip,
+                            node.get("hostname") or node.get("name") or "",
+                            node.get("vendor") or "",
+                        )
                         Device.objects.update_or_create(
                             ip=ip,
                             defaults={
@@ -211,7 +369,11 @@ class DeviceIngestionView(APIView):
                         if not ip:
                             continue
 
-                        hostname = item.get("hostname", "Unknown")
+                        hostname = _friendly_device_name(
+                            ip,
+                            item.get("hostname", ""),
+                            item.get("vendor", ""),
+                        )
                         mac = item.get("mac", "")
                         vendor = item.get("vendor", "")
 
@@ -490,6 +652,22 @@ class AgentStatusView(APIView):
             if latest_network_log and isinstance(latest_network_log.features, dict):
                 interface_name = str(latest_network_log.features.get("interface", "not_reported"))
 
+            if not interface_name or interface_name.lower() in ("not_reported", "unknown", "none"):
+                try:
+                    from scapy.all import conf
+                    interface_name = getattr(conf.iface, "name", None) or getattr(conf.iface, "description", None) or "Wi-Fi"
+                except Exception:
+                    try:
+                        import psutil
+                        for name, addrs in psutil.net_if_addrs().items():
+                            if any(getattr(a, "address", "").startswith("192.168.") or getattr(a, "address", "").startswith("10.") for a in addrs):
+                                interface_name = name
+                                break
+                        else:
+                            interface_name = "Wi-Fi"
+                    except Exception:
+                        interface_name = "Wi-Fi"
+
             flow_log_count = FlowLog.objects.count()
             raw_flow_count = NetworkTrafficLog.objects.count()
 
@@ -560,6 +738,13 @@ class SecurityAlertsView(APIView):
                 "source_ip": str(alert.source_ip),
                 "target_ip": str(alert.target_ip),
                 "risk_score": alert.risk_score,
+                "confidence": alert.confidence,
+                "decision": alert.decision,
+                "decision_reason": alert.decision_reason,
+                "gnn_score": alert.gnn_score,
+                "behavioral_score": alert.behavioral_score,
+                "asset_score": alert.asset_score,
+                "context_score": alert.context_score,
                 "protocol": alert.protocol,
                 "timestamp": timezone.localtime(alert.timestamp).isoformat(),
             }
@@ -572,15 +757,21 @@ class SecurityAlertsView(APIView):
 class IsolationControlView(APIView):
     permission_classes = [IsAuthenticated]
 
-    def post(self, request):
+    def post(self, request, action=None):
         ip = request.data.get("ip")
-        action = request.parser_context.get("kwargs", {}).get("action") or request.data.get("action", "isolate")
+        action = action or request.data.get("action", "isolate")
         if not ip:
             return Response({"detail": "'ip' is required"}, status=status.HTTP_400_BAD_REQUEST)
         if action not in {"isolate", "release"}:
             return Response({"detail": "Invalid action"}, status=status.HTTP_400_BAD_REQUEST)
 
-        IsolationCommand.objects.create(ip=ip, action=action, requested_by=request.user)
+        existing_command = IsolationCommand.objects.filter(
+            ip=ip,
+            action=action,
+            status__in=["pending", "sent"],
+        ).first()
+        if existing_command is None:
+            IsolationCommand.objects.create(ip=ip, action=action, requested_by=request.user)
 
         if action == "isolate":
             Device.objects.filter(ip=ip).update(status="isolated")
@@ -596,8 +787,7 @@ class SuspiciousDevicesView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        risky_ips = ThreatAlert.objects.filter(risk_score__gte=0.7).values_list("source_ip", flat=True)
-        queryset = Device.objects.filter(Q(status__in=["suspicious", "isolated"]) | Q(ip__in=risky_ips)).order_by("-last_seen")
+        queryset = Device.objects.filter(status__in=["suspicious", "isolated"]).order_by("-last_seen")
         return Response({"devices": DeviceSerializer(queryset, many=True).data})
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -772,7 +962,80 @@ class TrafficLogIngestionView(APIView):
             return Response({"status": "success", "processed": 0})
 
         NetworkTrafficLog.objects.bulk_create(logs, batch_size=1000)
-        return Response({"status": "success", "processed": len(logs)}, status=status.HTTP_201_CREATED)
+
+        predicted_alerts = 0
+        temporal_prediction = None
+        if getattr(settings, "TEMPORAL_GNN_LIVE", False):
+            temporal_prediction = _predict_temporal_window(
+                [flow for flow in flows if isinstance(flow, dict)]
+            )
+
+        for flow in flows:
+            if not isinstance(flow, dict):
+                continue
+
+            prediction = temporal_prediction if temporal_prediction is not None else _predict_flow(flow)
+            if not prediction:
+                continue
+
+            predicted_class = str(prediction.get("predicted_class", "")).strip() or "UNKNOWN"
+            confidence = float(prediction.get("confidence", 0.0) or 0.0)
+            low_confidence = bool(prediction.get("low_confidence", False))
+            src_ip = flow.get("src_ip") or flow.get("Source IP")
+            dst_ip = flow.get("dst_ip") or flow.get("Destination IP")
+
+            if not src_ip or not dst_ip:
+                continue
+
+            source_device, _ = Device.objects.get_or_create(
+                ip=src_ip,
+                defaults={"status": "safe"},
+            )
+            Device.objects.get_or_create(
+                ip=dst_ip,
+                defaults={"status": "safe"},
+            )
+
+            if predicted_class.upper() != "BENIGN" and not low_confidence:
+                risk = calculate_risk(prediction, flow)
+                ThreatAlert.objects.create(
+                    attack_type=predicted_class,
+                    source_ip=src_ip,
+                    target_ip=dst_ip,
+                    risk_score=risk.risk_score / 100.0,
+                    confidence=risk.confidence,
+                    decision=risk.decision,
+                    decision_reason=risk.reason,
+                    gnn_score=risk.gnn_score,
+                    behavioral_score=risk.behavioral_score,
+                    asset_score=risk.asset_score,
+                    context_score=risk.context_score,
+                    protocol=str(flow.get("protocol") or flow.get("Protocol") or ""),
+                )
+                if source_device.status != "isolated":
+                    source_device.status = "suspicious"
+                source_device.risk_score = max(source_device.risk_score, confidence)
+                source_device.save(update_fields=["status", "risk_score", "last_seen"])
+                predicted_alerts += 1
+
+                policy_settings = SecurityPolicySettings.objects.filter(pk=1).first()
+                if risk.decision == "ISOLATE" and policy_settings and policy_settings.auto_isolation_enabled:
+                    command_exists = IsolationCommand.objects.filter(
+                        ip=src_ip,
+                        action="isolate",
+                        status__in=["pending", "sent"],
+                    ).exists()
+                    if not command_exists:
+                        IsolationCommand.objects.create(
+                            ip=src_ip,
+                            action="isolate",
+                            requested_by=request.user if request.user.is_authenticated else None,
+                        )
+
+        return Response(
+            {"status": "success", "processed": len(logs), "predicted_alerts": predicted_alerts},
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class TopologyView(APIView):
@@ -864,9 +1127,23 @@ class DashboardSummaryView(APIView):
 
 
 class AgentCommandView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        # In a real scenario, check DB for pending commands mapped to this agent
-        return Response([])
+        pending_commands = list(IsolationCommand.objects.filter(status="pending").order_by("created_at")[:100])
+        payload = [
+            {"id": command.id, "action": command.action, "ip": str(command.ip)}
+            for command in pending_commands
+        ]
+        if pending_commands:
+            IsolationCommand.objects.filter(id__in=[command.id for command in pending_commands]).update(status="sent")
+        return Response(payload)
+
+    def post(self, request, command_id=None):
+        command = IsolationCommand.objects.filter(id=command_id).first()
+        if command is None:
+            return Response({"detail": "Command not found"}, status=status.HTTP_404_NOT_FOUND)
+        command.status = "completed" if request.data.get("completed", True) else "pending"
+        command.save(update_fields=["status", "updated_at"])
+        return Response({"status": command.status})
 
