@@ -1,21 +1,18 @@
 import sys
-import time
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
-
+from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from flow_processor.aggregator import FlowAggregator
 
 class FlowExpiryTests(unittest.TestCase):
-    def test_active_flow_is_exported_after_max_segment_age(self):
+    def test_only_completed_five_second_windows_are_exported(self):
         aggregator = FlowAggregator([], Mock(), interval=20)
-        now = time.time()
-        old_active = {'first_ts': now - 40, 'last_ts': now - 1}
-        recent = {'first_ts': now - 2, 'last_ts': now - 1}
-        aggregator.active_flows = {'old': old_active, 'recent': recent}
-        self.assertEqual(aggregator._collect_expired(), [old_active])
-        self.assertEqual(aggregator.active_flows, {'recent': recent})
-
-if __name__ == '__main__':
-    unittest.main()
+        aggregator.window_origin = 100.
+        completed = {'window_id': 0, 'first_ts': 100., 'last_ts': 104.9}
+        current = {'window_id': 1, 'first_ts': 105., 'last_ts': 105.1}
+        aggregator.active_flows = {'old': completed, 'current': current}
+        with patch('flow_processor.aggregator.time.time',return_value=105.3):
+            self.assertEqual(aggregator._collect_expired(),[completed])
+        self.assertEqual(aggregator.active_flows,{'current':current})
+        self.assertLessEqual(aggregator.interval,1.)

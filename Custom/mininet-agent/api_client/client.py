@@ -92,17 +92,23 @@ class APIClient:
     def post_traffic_logs(self, flows):
         if not self.token and not self.authenticate():
             return False
-
+        url = f"{self.base_url}/api/network/traffic-logs"
         try:
-            url = f"{self.base_url}/api/network/traffic-logs"
-            res = requests.post(url, json={"flows": flows}, headers=self._get_headers(), timeout=10)
-            if res.status_code in [200, 201]:
-                return True
-            else:
-                agent_logger.error(f"Failed to post traffic logs: {res.text}")
-                return False
-        except Exception as e:
-            agent_logger.error(f"Failed to post traffic logs: {e}")
+            agent_logger.info(f"POST {url}: {len(flows)} measured flows")
+            res = requests.post(url, json={"flows": flows}, headers=self._get_headers(), timeout=30)
+            if res.status_code == 401 and self.authenticate():
+                res = requests.post(url, json={"flows": flows}, headers=self._get_headers(), timeout=30)
+            try:
+                data = res.json()
+            except ValueError:
+                data = {"detail": "Non-JSON traffic-log response"}
+            self.last_traffic_response = {"http_status": res.status_code, "response": data}
+            fields = {name: data.get(name) for name in ('batch_prediction', 'predicted_alerts', 'validation_errors', 'errors', 'detail', 'processed') if name in data} if isinstance(data, dict) else {"detail": "Unexpected response shape"}
+            agent_logger.info(f"Traffic-log response HTTP {res.status_code}: {json.dumps(fields, default=str)}")
+            return res.status_code in (200,201)
+        except Exception as error:
+            self.last_traffic_response = {"error": str(error)}
+            agent_logger.error(f"Traffic-log POST failed: {error}")
             return False
 
     def post_flows(self, flows):

@@ -1,4 +1,7 @@
+import math
 import statistics
+from collections import defaultdict
+from packet_capture.measurements import HTTP_FIELDS
 import threading
 import time
 from utils.logger import agent_logger
@@ -28,9 +31,15 @@ class FlowAggregator:
     def __init__(self, raw_queue, api_client, interval=20):
         self.raw_queue = raw_queue
         self.api_client = api_client
-        self.interval = interval
+        # Packet-time tumbling windows are independent of the old upload interval.
+        self.interval = min(float(interval), 1.0)
+        self.window_seconds = 5.0
+        self.window_origin = None
+        self.pending_batches = []
+        self.lock = threading.RLock()
         self.active_flows = {}
-        self.flow_timeout = max(interval, 30)
+        self.orientations = {}
+        self.flow_timeout = self.window_seconds  # compatibility; window end determines export
         self.running = False
         self.thread = None
 
@@ -43,6 +52,11 @@ class FlowAggregator:
             "src_port": int(pkt.get("src_port", 0)),
             "dst_port": int(pkt.get("dst_port", 0)),
             "protocol_num": int(pkt.get("protocol_number", 0)),
+            "window_id": int((ts-self.window_origin)//self.window_seconds),
+            "icmp_requests": 0, "icmp_replies": 0, "icmp_available": True,
+            "http_events": [], "http_available": True, "http_reasons": set(),
+            "http_pending": {}, "source_ports": set(), "ssh_syns": set(), "http_statuses": set(), "ssh_confirmed": False,
+            "measurements_complete": True, "tcp_available": True, "ports_available": True,
             "first_ts": ts,
             "last_ts": ts,
             "packet_times": [],
@@ -119,25 +133,22 @@ class FlowAggregator:
             bulk["duration"] += max(bulk["streak_last"] - bulk["streak_start"], 0.0)
 
     def process_queue(self):
+        packets = []
         while self.raw_queue:
-            pkt = self.raw_queue.popleft()
+            packets.append(self.raw_queue.popleft())
+        for pkt in sorted(packets, key=lambda packet: packet['timestamp']):
+            if self.window_origin is None:
+                self.window_origin = float(pkt['timestamp'])
+            window_id = math.floor((float(pkt['timestamp'])-self.window_origin)/self.window_seconds)
 
-            forward_key = self._flow_key(pkt)
-            reverse_key = (
-                pkt["dst_ip"],
-                int(pkt.get("dst_port", 0)),
-                pkt["src_ip"],
-                int(pkt.get("src_port", 0)),
-                int(pkt.get("protocol_number", 0)),
-            )
-
-            direction = "fwd"
-            key = forward_key
-            if reverse_key in self.active_flows:
-                direction = "bwd"
-                key = reverse_key
-            elif forward_key not in self.active_flows:
-                self.active_flows[forward_key] = self._new_flow_state(pkt)
+            endpoints = tuple(sorted(((pkt['src_ip'], int(pkt.get('src_port',0))), (pkt['dst_ip'],int(pkt.get('dst_port',0))))))
+            socket_key = endpoints + (int(pkt['protocol_number']),)
+            origin = self.orientations.setdefault(socket_key, (pkt['src_ip'], int(pkt.get('src_port',0)), pkt['dst_ip'], int(pkt.get('dst_port',0)), int(pkt['protocol_number'])))
+            key = (window_id,) + origin
+            direction = 'fwd' if (pkt['src_ip'], int(pkt.get('src_port',0))) == origin[:2] else 'bwd'
+            if key not in self.active_flows:
+                initial = dict(pkt, src_ip=origin[0], src_port=origin[1], dst_ip=origin[2], dst_port=origin[3])
+                self.active_flows[key] = self._new_flow_state(initial)
 
             flow = self.active_flows[key]
             pkt_ts = float(pkt["timestamp"])
@@ -154,7 +165,29 @@ class FlowAggregator:
                 flow["current_active_start"] = pkt_ts
 
             flow["last_active_pkt_ts"] = pkt_ts
+            flow["first_ts"] = min(flow["first_ts"], pkt_ts)
             flow["last_ts"] = max(flow["last_ts"], pkt_ts)
+            required = ('icmp_available', 'http_available', 'http_events', 'tcp_seq')
+            flow['measurements_complete'] &= all(field in pkt for field in required)
+            flow['tcp_available'] &= pkt.get('tcp_available', False)
+            flow['ports_available'] &= pkt.get('ports_available', False)
+            flow['icmp_available'] &= pkt.get('icmp_available', False)
+            flow['icmp_requests'] += int(pkt.get('icmp_type') == 8)
+            flow['icmp_replies'] += int(pkt.get('icmp_type') == 0)
+            flow['http_available'] &= pkt.get('http_available', False)
+            flow['http_events'].extend(pkt.get('http_events', []))
+            status = pkt.get('http_measurement_status', 'unavailable')
+            flow['http_statuses'].add(status)
+            if status == 'not_applicable_confirmed_ssh':
+                flow['ssh_confirmed'] = True
+            if pkt.get('http_unavailable_reason') and not pkt.get('http_available'):
+                flow['http_reasons'].add(pkt['http_unavailable_reason'])
+            sender = (pkt['src_ip'], pkt.get('src_port', 0))
+            flow['http_pending'][sender] = pkt.get('http_pending', False)
+            if direction == 'fwd' and pkt.get('protocol_number') in (6,17):
+                flow['source_ports'].add(pkt['src_port'])
+            if pkt.get('protocol_number') == 6 and pkt.get('dst_port') == 22 and 'S' in str(pkt.get('tcp_flags','')) and 'A' not in str(pkt.get('tcp_flags','')):
+                flow['ssh_syns'].add((pkt['src_ip'], pkt['src_port'], pkt.get('tcp_seq')))
             flow["packet_times"].append(pkt_ts)
             flow["packet_lengths"].append(pkt_bytes)
 
@@ -204,7 +237,7 @@ class FlowAggregator:
         self._close_bulk(flow["bwd_bulk"])
 
         flow_duration_s = max(flow["last_ts"] - flow["first_ts"], 0.0)
-        flow_duration = int(flow_duration_s * 1_000_000)
+        flow_duration = round(flow_duration_s * 1_000_000)
 
         total_packets = flow["fwd_packets"] + flow["bwd_packets"]
         total_bytes = flow["fwd_bytes"] + flow["bwd_bytes"]
@@ -221,7 +254,7 @@ class FlowAggregator:
         fwd_iat_mean, fwd_iat_std, fwd_iat_max, fwd_iat_min = _safe_stats(fwd_iats)
         bwd_iat_mean, bwd_iat_std, bwd_iat_max, bwd_iat_min = _safe_stats(bwd_iats)
 
-        active_mean, active_std, active_max, active_min = _safe_stats(flow["active_periods"])
+        active_mean, active_std, active_max, active_min = _safe_stats(flow["active_periods"] + [max(flow["last_active_pkt_ts"] - flow["current_active_start"], 0.0)])
         idle_mean, idle_std, idle_max, idle_min = _safe_stats(flow["idle_periods"])
 
         down_up_ratio = float(flow["bwd_packets"]) / float(flow["fwd_packets"]) if flow["fwd_packets"] > 0 else 0.0
@@ -324,67 +357,116 @@ class FlowAggregator:
             "Idle Min": idle_min,
             "packets": total_packets,
             "bytes": total_bytes,
-            "flow_duration": flow_duration,
+            "flow_duration": flow_duration_s,
             "source_port": flow["src_port"],
             "destination_port": flow["dst_port"],
         }
 
         # Dataset includes duplicate Fwd Header Length column. Keep a mirrored value for compatibility.
         payload["Fwd Header Length Duplicate"] = payload["Fwd Header Length"]
+        payload.update({
+            'timestamp': flow['first_ts'], 'start_time': flow['first_ts'], 'end_time': flow['last_ts'],
+            'window_id': flow['window_id'], 'window_start': self.window_origin + flow['window_id']*self.window_seconds,
+            'window_end': self.window_origin + (flow['window_id']+1)*self.window_seconds,
+            'window_seconds': self.window_seconds,
+            'total_packets': total_packets, 'total_bytes': total_bytes,
+            'forward_packets': flow['fwd_packets'], 'backward_packets': flow['bwd_packets'],
+            'forward_bytes': flow['fwd_bytes'], 'backward_bytes': flow['bwd_bytes'],
+            'tcp_syn': flow['flags']['S'], 'tcp_ack': flow['flags']['A'], 'tcp_fin': flow['flags']['F'],
+        })
+        unavailable = {}
+        if flow['measurements_complete'] and flow['ports_available']:
+            payload['unique_source_ports'] = len(flow['source_ports'])
+        else:
+            unavailable['unique_source_ports'] = 'Transport ports unavailable'
+        if flow['measurements_complete'] and flow['ports_available'] and flow['tcp_available']:
+            payload['ssh_connections'] = len(flow['ssh_syns'])
+        else:
+            unavailable['ssh_connections'] = 'TCP initiation metadata unavailable'
+        if not flow['tcp_available']:
+            for name in ('tcp_syn','tcp_ack','tcp_fin','SYN Flag Count','ACK Flag Count','FIN Flag Count'):
+                payload.pop(name,None)
+            unavailable.update({name: 'TCP flags unavailable' for name in ('tcp_syn','tcp_ack','tcp_fin')})
+        if flow['icmp_available']:
+            payload.update(icmp_requests=flow['icmp_requests'], icmp_replies=flow['icmp_replies'])
+        else:
+            unavailable.update({name: 'ICMP type not decoded' for name in ('icmp_requests', 'icmp_replies')})
+        # A subsequently observed SSH banner can resolve earlier unknown TCP
+        # bytes in this same connection/window, never a failed HTTP parse.
+        ssh_applicable = flow['ssh_confirmed'] and not flow['http_events'] and flow['http_reasons'] <= {'non-HTTP or encrypted TCP application'}
+        if (flow['http_available'] or ssh_applicable) and not any(flow['http_pending'].values()):
+            events = flow['http_events']
+            lengths = [length for method,length in events]
+            payload.update(http_requests=len(events), http_get_requests=sum(method=='GET' for method,length in events),
+                http_unique_methods=len({method for method,length in events}),
+                avg_uri_length=sum(lengths)/len(lengths) if lengths else 0.0, max_uri_length=max(lengths) if lengths else 0)
+        else:
+            reason = '; '.join(sorted(flow['http_reasons'])) or 'Incomplete HTTP request headers at window end'
+            unavailable.update({name: reason for name in HTTP_FIELDS})
+        if flow_duration_s > 0:
+            payload.update(packets_per_sec=total_packets/flow_duration_s, bytes_per_sec=total_bytes/flow_duration_s)
+        else:
+            for name in ('Flow Bytes/s', 'Flow Packets/s', 'Fwd Packets/s', 'Bwd Packets/s'):
+                payload.pop(name, None)
+            unavailable.update({name: 'Zero observed duration; rate is undefined' for name in ('packets_per_sec','bytes_per_sec')})
+        if total_packets != len(flow['packet_lengths']) or total_bytes != sum(flow['packet_lengths']):
+            raise ValueError('Directional packet/byte totals do not reconcile')
+        payload['http_measurement_status'] = 'not_applicable_confirmed_ssh' if ssh_applicable else sorted(flow['http_statuses'])
+        payload['unavailable_features'] = unavailable
         return payload
 
     def _collect_expired(self):
         now = time.time()
         expired = []
-        active_keys = []
-        for key, flow in self.active_flows.items():
-            # Emit a bounded segment even for continuously active traffic.
-            if (now - flow["last_ts"]) >= self.flow_timeout or (now - flow["first_ts"]) >= self.flow_timeout:
-                expired.append(flow)
-            else:
-                active_keys.append(key)
-
-        self.active_flows = {key: self.active_flows[key] for key in active_keys}
+        for key, flow in list(self.active_flows.items()):
+            end = self.window_origin + (flow['window_id']+1)*self.window_seconds
+            if now >= end + .25:
+                expired.append(self.active_flows.pop(key))
         return expired
 
+    def _enqueue_windows(self, flows):
+        windows = defaultdict(list)
+        for flow in flows:
+            windows[flow['window_id']].append(self._flow_to_payload(flow))
+        self.pending_batches.extend(windows[index] for index in sorted(windows))
+
+    def _send_pending(self):
+        while self.pending_batches:
+            payload = self.pending_batches[0]
+            if not self.api_client.post_traffic_logs(payload):
+                agent_logger.error('Traffic batch retained after rejected/failed upload')
+                break
+            self.pending_batches.pop(0)
+
     def _flush_and_send(self):
-        if not self.active_flows:
-            return
-
-        expired_flows = self._collect_expired()
-        if not expired_flows:
-            return
-
-        payload = [self._flow_to_payload(flow) for flow in expired_flows]
-        if payload:
-            if self.api_client.post_traffic_logs(payload):
-                agent_logger.info(f"{len(payload)} traffic flow logs accepted by backend")
+        self._enqueue_windows(self._collect_expired())
+        self._send_pending()
 
     def _flush_all_and_send(self):
-        if not self.active_flows:
-            return
-        payload = [self._flow_to_payload(flow) for flow in self.active_flows.values()]
+        self._enqueue_windows(list(self.active_flows.values()))
         self.active_flows.clear()
-        if payload:
-            if self.api_client.post_traffic_logs(payload):
-                agent_logger.info(f"{len(payload)} traffic flow logs accepted by backend (final flush)")
+        self._send_pending()
 
     def start(self):
-        if self.running:
-            return
+        if self.running: return
         self.running = True
-        agent_logger.info(f"Starting flow aggregator (interval={self.interval}s)")
-
+        self.stop_event = threading.Event()
+        agent_logger.info(f'Starting flow aggregator: five-second packet-time windows, poll={self.interval}s')
         def loop():
-            while self.running:
-                time.sleep(self.interval)
-                self.process_queue()
-                self._flush_and_send()
-
+            while not self.stop_event.wait(self.interval):
+                try:
+                    with self.lock:
+                        self.process_queue()
+                        self._flush_and_send()
+                except Exception as error:
+                    agent_logger.error(f'Flow aggregation failed: {error}')
         self.thread = threading.Thread(target=loop, daemon=True)
         self.thread.start()
 
     def stop(self):
         self.running = False
-        self.process_queue()
-        self._flush_all_and_send()
+        if hasattr(self,'stop_event'): self.stop_event.set()
+        if self.thread: self.thread.join(timeout=20)
+        with self.lock:
+            self.process_queue()
+            self._flush_all_and_send()

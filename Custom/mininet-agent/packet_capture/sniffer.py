@@ -6,7 +6,8 @@ from pathlib import Path
 import threading
 import time
 
-from scapy.all import sniff, IP, TCP, UDP
+from scapy.all import sniff, IP, TCP, UDP, ICMP
+from packet_capture.measurements import HTTPMeasurements
 from utils.logger import agent_logger
 
 
@@ -37,6 +38,7 @@ class PacketSniffer:
             raise ValueError("No configured Mininet interfaces were found. Start Mininet first and check MININET_AGENT_INTERFACES/config.json.")
         self.interface = ",".join(self.interfaces)
         self._recent_packets = {}
+        self.http = HTTPMeasurements()
 
     def _packet_handler(self, packet):
         if IP not in packet:
@@ -54,26 +56,21 @@ class PacketSniffer:
         ):
             return
 
-        # A frame may be visible on both endpoint ports of an OVS switch.
-        # Suppress a second observation of the same IP packet for a short
-        # window while retaining repeated packets with a different IP ID/seq.
-        ip_layer = packet[IP]
-        transport = packet[TCP] if TCP in packet else (packet[UDP] if UDP in packet else None)
-        duplicate_key = (
-            str(src_ip), str(dst_ip), int(ip_layer.proto), int(ip_layer.id),
-            int(ip_layer.len or len(packet)),
-            int(transport.sport) if transport else 0,
-            int(transport.dport) if transport else 0,
-            int(transport.seq) if TCP in packet else 0,
-            str(transport.flags) if TCP in packet else "",
-        )
+        # Suppress mirrored/routed observations across interfaces only. Include
+        # full IP payload (ICMP sequence/TCP ACK/data), unlike the old tuple key.
+        canonical = packet[IP].copy()
+        canonical.ttl = 0
+        canonical.chksum = 0
+        fingerprint = bytes(canonical)
+        interface = str(getattr(packet, 'sniffed_on', self.interface))
         now = time.monotonic()
-        if now - self._recent_packets.get(duplicate_key, 0) < 0.25:
+        previous = self._recent_packets.get(fingerprint)
+        if previous and now-previous[0] < .05 and interface not in previous[1]:
+            previous[1].add(interface)
             return
-        self._recent_packets[duplicate_key] = now
+        self._recent_packets[fingerprint] = (now, {interface})
         if len(self._recent_packets) > 10000:
-            cutoff = now - 1.0
-            self._recent_packets = {key: seen for key, seen in self._recent_packets.items() if seen >= cutoff}
+            self._recent_packets = {key: seen for key, seen in self._recent_packets.items() if now-seen[0] < .05}
 
         protocol_name = "TCP" if TCP in packet else ("UDP" if UDP in packet else ("ICMP" if int(packet[IP].proto) == 1 else "OTHER"))
         src_port = dst_port = tcp_window = tcp_header_len = 0
@@ -88,6 +85,18 @@ class PacketSniffer:
 
         ip_header_len = int(getattr(packet[IP], "ihl", 0) or 0) * 4
         packet_len = int(len(packet))
+        http_events, http_available, http_reason = [], True, 'not_applicable_non_tcp'
+        if TCP in packet:
+            key = (str(src_ip), src_port, str(dst_ip), dst_port)
+            http_events, http_available, http_reason = self.http.observe(key, int(packet[TCP].seq), tcp_flags, bytes(packet[TCP].payload))
+        if int(packet[IP].proto) == 6 and TCP not in packet:
+            http_available, http_reason = False, 'TCP header unavailable (fragmented or truncated packet)'
+        http_pending = False
+        if TCP in packet and key in self.http.streams:
+            state = self.http.streams[key]
+            http_pending = bool(state['buffer']) and not state['body']
+        transport_header = tcp_header_len if TCP in packet else (8 if UDP in packet else 0)
+        payload_len = max(len(bytes(packet[IP])) - ip_header_len - transport_header, 0)
         self.raw_queue.append({
             "src_ip": str(src_ip), "dst_ip": str(dst_ip),
             "protocol": protocol_name, "protocol_number": int(packet[IP].proto),
@@ -95,7 +104,15 @@ class PacketSniffer:
             "timestamp": float(packet.time), "ip_header_len": ip_header_len,
             "tcp_header_len": tcp_header_len, "tcp_flags": tcp_flags,
             "tcp_window": tcp_window,
-            "payload_len": max(packet_len - ip_header_len - tcp_header_len, 0),
+            "payload_len": payload_len,
+            "tcp_seq": int(packet[TCP].seq) if TCP in packet else None,
+            "tcp_available": int(packet[IP].proto) != 6 or TCP in packet,
+            "ports_available": int(packet[IP].proto) not in (6,17) or TCP in packet or UDP in packet,
+            "icmp_type": int(packet[ICMP].type) if ICMP in packet else None,
+            "icmp_available": int(packet[IP].proto) != 1 or ICMP in packet,
+            "http_events": http_events, "http_available": http_available, "http_pending": http_pending,
+            "http_unavailable_reason": http_reason,
+            "http_measurement_status": http_reason if http_available and http_reason else ("measured_http1" if http_available else "unavailable"),
             "interface": self.interface,
         })
 
