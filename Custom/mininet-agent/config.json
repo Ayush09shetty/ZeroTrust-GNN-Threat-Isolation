@@ -1,0 +1,23 @@
+{
+  "backend_url": "http://192.168.1.3:8000",
+  "api_key": "sk_live_ugvn6Ns_aag-dMtvtPX5daPR2HOoDM8XMabkogTP3kU",
+  "log_interval": 20,
+  "capture_cidrs": [
+    "10.0.0.0/24",
+    "10.10.10.0/24",
+    "10.10.20.0/24",
+    "10.10.30.0/24",
+    "10.10.40.0/24",
+    "10.10.50.0/24"
+  ],
+  "interfaces": [
+    "s1-eth*",
+    "s2-eth*",
+    "s3-eth*",
+    "s4-eth*",
+    "s5-eth*",
+    "s6-eth*"
+  ],
+  "discovery_mode": "mininet",
+  "mininet_topology_file": "/home/ayush/Downloads/Dilip Code/Custom/mininet-agent/topology.json"
+}

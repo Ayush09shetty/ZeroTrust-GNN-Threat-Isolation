@@ -1,0 +1,30 @@
+{
+  "run_id": "de658238-b832-4cb9-8418-96fb5385acac",
+  "scenario": "concurrent_users",
+  "environment_id": "benign-isolated-de658238-b832-4cb9-8418-96fb5385acac",
+  "bridge": "zb2d895a",
+  "names": {
+    "bridge": "zb2d895a",
+    "server": "zs2d895a",
+    "monitor": "zm2d895a",
+    "clients": [
+      "z12d895a",
+      "z22d895a",
+      "z32d895a",
+      "z42d895a"
+    ]
+  },
+  "independence": "separately started topology and workload; shared VM and software",
+  "clock": "VM wall and monotonic; external UTC offset unknown",
+  "capture_seconds": 300,
+  "monitor_interface": "zm2d895a-eth0",
+  "mirror_port": "zb2d895a-eth6",
+  "server": "198.18.73.2",
+  "clients": [
+    "198.18.73.10",
+    "198.18.73.11",
+    "198.18.73.12",
+    "198.18.73.13"
+  ],
+  "mirror": "[fb976ec3-83d9-42ef-83be-a0eec8779278]"
+}

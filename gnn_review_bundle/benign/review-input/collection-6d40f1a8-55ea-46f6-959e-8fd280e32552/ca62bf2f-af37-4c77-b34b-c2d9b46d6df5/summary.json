@@ -1,0 +1,17 @@
+{
+  "run_id": "ca62bf2f-af37-4c77-b34b-c2d9b46d6df5",
+  "capture_id": "bf8e86a0-ec68-4d7b-83a5-25420c9dd544",
+  "scenario": "mixed_web_dns",
+  "capture_seconds": 300.057968598,
+  "packets": 509,
+  "supported_packets": 448,
+  "flows": 63,
+  "complete_windows": 36,
+  "drops": 0,
+  "events": 64,
+  "candidate_windows_without_event_overlap": 0,
+  "wall_minus_monotonic_spread_ms": 0.004775,
+  "external_utc_offset": "unknown",
+  "candidate_status": "unreviewed",
+  "errors": []
+}

@@ -1,0 +1,30 @@
+{
+  "run_id": "55fed33a-6850-4f6c-80a0-ee92dae34b13",
+  "scenario": "mixed_enterprise",
+  "environment_id": "benign-isolated-55fed33a-6850-4f6c-80a0-ee92dae34b13",
+  "bridge": "zbd31635",
+  "names": {
+    "bridge": "zbd31635",
+    "server": "zsd31635",
+    "monitor": "zmd31635",
+    "clients": [
+      "z1d31635",
+      "z2d31635",
+      "z3d31635",
+      "z4d31635"
+    ]
+  },
+  "independence": "separately started topology and workload; shared VM and software",
+  "clock": "VM wall and monotonic; external UTC offset unknown",
+  "capture_seconds": 300,
+  "monitor_interface": "zmd31635-eth0",
+  "mirror_port": "zbd31635-eth6",
+  "server": "198.18.73.2",
+  "clients": [
+    "198.18.73.10",
+    "198.18.73.11",
+    "198.18.73.12",
+    "198.18.73.13"
+  ],
+  "mirror": "[5e729aa0-1f8b-4452-a8f2-5282994357a1]"
+}

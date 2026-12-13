@@ -1,0 +1,30 @@
+{
+  "run_id": "2eb0ef57-c773-4830-ae38-788e88b41bc9",
+  "scenario": "automated_http",
+  "environment_id": "benign-isolated-2eb0ef57-c773-4830-ae38-788e88b41bc9",
+  "bridge": "zb825ae7",
+  "names": {
+    "bridge": "zb825ae7",
+    "server": "zs825ae7",
+    "monitor": "zm825ae7",
+    "clients": [
+      "z1825ae7",
+      "z2825ae7",
+      "z3825ae7",
+      "z4825ae7"
+    ]
+  },
+  "independence": "separately started topology and workload; shared VM and software",
+  "clock": "VM wall and monotonic; external UTC offset unknown",
+  "capture_seconds": 300,
+  "monitor_interface": "zm825ae7-eth0",
+  "mirror_port": "zb825ae7-eth6",
+  "server": "198.18.73.2",
+  "clients": [
+    "198.18.73.10",
+    "198.18.73.11",
+    "198.18.73.12",
+    "198.18.73.13"
+  ],
+  "mirror": "[f33cc766-c9ef-4385-aac8-dd9b39a8100e]"
+}

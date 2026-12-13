@@ -1,0 +1,8 @@
+# Monitor verification
+
+- PASS — Static enterprise topology defines user PCs, internal services, DMZ, router and monitor. It maps `monitor-eth1`/`s2` to users, `monitor-eth2`/`s3` to servers, `monitor-eth3`/`s4` to DMZ and `monitor-eth4`/`s5` to attack network.
+- PASS — Host `ip -br link` reported s2–s6 down; no mnexec process appeared. `ovs-vswitchd` was running. This is consistent with a stopped Mininet topology, but the exact bridge-down cause is UNVERIFIED: `ovs-vsctl show` was denied access to its database, and no active host namespaces were verified.
+- PASS — Default command-line modes do not select automated benign or attack capture; attack modes require flags. UNVERIFIED — runtime behavior and historical capture preservation cannot be guaranteed from static inspection alone.
+- FAIL — Default startup is not safe to run unchanged: it creates or modifies a host-visible `zaso_user` account and resets its password, writes fixed `/tmp` service logs with shell truncation, and clears/replaces bridge mirror configuration. Do not start it unchanged. It starts services as well as the topology.
+- UNVERIFIED — Current monitor namespace, interfaces, mirror state and host roles have not been observed live. No isolated replacement lab was started: `sudo -n true` reported a password is required. Obtain authorized administrative execution without sharing a password in chat, and use a reviewed isolated lab setup that avoids modifying accounts, existing bridges, services and recordings.
+- UNVERIFIED — Which monitor feed is appropriate. Separate views do not automatically provide complete coverage; verify each with controlled benign traffic before choosing one consistent feed.

@@ -63,6 +63,23 @@ flowchart LR
 5. The backend stores the result and creates alerts if needed.
 6. The frontend reads the updated results from the backend.
 
+## Live Traffic Demo
+
+Use this flow when you want to prove the model on real network traffic between two authorized devices:
+
+1. Run the Django backend and the FastAPI model service on the target laptop.
+2. Start the agent on that same laptop with a valid backend URL and API key.
+3. Run the agent with administrator/root privileges so packet capture can see live traffic.
+4. Generate traffic from another device that reaches the target laptop over the network.
+5. The agent captures packets, aggregates them into flows, and posts them to the backend.
+6. The backend stores each flow, sends it to the model service, and creates a threat alert when the model predicts a malicious class.
+
+Important notes:
+
+- Capture only on devices and networks you own or are explicitly authorized to test.
+- If you want deterministic capture, set the sniffer interface to the correct network adapter on the laptop.
+- The model service currently listens on `http://127.0.0.1:8001` by default, but the URL can be overridden with `MODEL_SERVICE_URL`.
+
 ## What Each Layer Should Own
 
 ### Model
@@ -125,6 +142,7 @@ Example response:
 - [ ] Save prediction results in backend storage.
 - [ ] Connect frontend dashboard cards and tables to backend APIs.
 - [ ] Add alert and isolation actions after prediction is stable.
+- [ ] Validate the live flow on a real laptop using packet capture and a second test device.
 
 ## Recommended Next Step
 

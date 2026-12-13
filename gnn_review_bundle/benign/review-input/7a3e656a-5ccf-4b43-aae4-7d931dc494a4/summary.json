@@ -1,0 +1,17 @@
+{
+  "run_id": "7a3e656a-5ccf-4b43-aae4-7d931dc494a4",
+  "capture_id": "1bee6049-7763-4556-bd03-170196d6518c",
+  "scenario": "file_transfers",
+  "capture_seconds": 300.033383474,
+  "packets": 1346,
+  "supported_packets": 1287,
+  "flows": 30,
+  "complete_windows": 30,
+  "drops": 0,
+  "events": 32,
+  "candidate_windows_without_event_overlap": 0,
+  "wall_minus_monotonic_spread_ms": 0.015154,
+  "external_utc_offset": "unknown",
+  "candidate_status": "unreviewed",
+  "errors": []
+}

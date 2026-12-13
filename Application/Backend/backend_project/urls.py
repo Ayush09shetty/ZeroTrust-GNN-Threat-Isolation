@@ -51,4 +51,5 @@ urlpatterns = [
 
     path("api/agent/auth", AgentAuthView.as_view(), name="agent-auth"),
     path("api/agent/commands", AgentCommandView.as_view(), name="agent-commands"),
+    path("api/agent/commands/<int:command_id>/complete", AgentCommandView.as_view(), name="agent-command-complete"),
 ]

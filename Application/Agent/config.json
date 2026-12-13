@@ -1,5 +1,7 @@
 {
-    "backend_url": "http://localhost:8000",
-    "api_key": "sk_live_Y3COflU8LoKYVTBlrMlo4QA4L7gtuzH3CEk-OupE4hA",
-    "log_interval": 20
+  "backend_url": "http://localhost:8000",
+  "api_key": "sk_live_ugvn6Ns_aag-dMtvtPX5daPR2HOoDM8XMabkogTP3kU",
+  "log_interval": 20,
+  "discovery_mode": "mininet",
+  "mininet_topology_file": "/home/ayush/Downloads/Dilip Code/Custom/mininet-agent/topology.json"
 }

@@ -1,0 +1,93 @@
+/* AgentStatus.css - Clean, Simple, Humanized 6-Metric Grid with Comfortable Typography */
+
+.agent-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+/* 3x2 Grid for the 6 core metrics */
+.agent-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.agent-card {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.agent-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+.agent-card-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #94a3b8;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.agent-card-label svg {
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.agent-card-value {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+/* Larger, prominent status pills inside the cards */
+.agent-card .status-pill-inline {
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 8px;
+}
+
+/* Monitoring Interface (Wi-Fi) */
+.agent-card-value.mono {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  letter-spacing: 0.02em;
+}
+
+/* Last Heartbeat Date & Time */
+.agent-card-value.small-text {
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  letter-spacing: -0.01em;
+}
+
+/* Responsive Grid */
+@media (max-width: 960px) {
+  .agent-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .agent-grid {
+    grid-template-columns: 1fr;
+  }
+}

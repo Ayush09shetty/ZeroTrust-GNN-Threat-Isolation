@@ -1,0 +1,30 @@
+{
+  "run_id": "cbb3c54d-eacd-4554-b70b-d6aebaa668ab",
+  "scenario": "higher_http",
+  "environment_id": "benign-isolated-cbb3c54d-eacd-4554-b70b-d6aebaa668ab",
+  "bridge": "zb8323c7",
+  "names": {
+    "bridge": "zb8323c7",
+    "server": "zs8323c7",
+    "monitor": "zm8323c7",
+    "clients": [
+      "z18323c7",
+      "z28323c7",
+      "z38323c7",
+      "z48323c7"
+    ]
+  },
+  "independence": "separately started topology and workload; shared VM and software",
+  "clock": "VM wall and monotonic; external UTC offset unknown",
+  "capture_seconds": 300,
+  "monitor_interface": "zm8323c7-eth0",
+  "mirror_port": "zb8323c7-eth6",
+  "server": "198.18.73.2",
+  "clients": [
+    "198.18.73.10",
+    "198.18.73.11",
+    "198.18.73.12",
+    "198.18.73.13"
+  ],
+  "mirror": "[28f955e3-2369-4378-a051-c4fb525c5669]"
+}

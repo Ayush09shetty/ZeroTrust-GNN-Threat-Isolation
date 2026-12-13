@@ -1,14 +1,17 @@
 import requests
 import json
+import os
+from pathlib import Path
 from utils.logger import agent_logger
 
 class APIClient:
     def __init__(self, config_path="config.json"):
+        config_path = Path(__file__).resolve().parents[3] / "Custom/mininet-agent/config.json" if config_path == "config.json" else Path(config_path)
+        self.config_path = config_path
         with open(config_path, "r") as f:
             self.config = json.load(f)
-            
-        self.base_url = self.config.get("backend_url", "http://localhost:8000").rstrip("/")
-        self.api_key = self.config.get("api_key", "")
+        self.base_url = os.environ.get("MININET_AGENT_BACKEND_URL", self.config.get("backend_url", "http://localhost:8000")).rstrip("/")
+        self.api_key = os.environ.get("MININET_AGENT_API_KEY", self.config.get("api_key", ""))
         self.token = None
         self.default_timeout = 15
 
@@ -113,9 +116,33 @@ class APIClient:
         try:
             url = f"{self.base_url}/api/agent/commands"
             res = requests.get(url, headers=self._get_headers(), timeout=self.default_timeout)
+            if res.status_code == 401 and self.authenticate():
+                res = requests.get(url, headers=self._get_headers(), timeout=self.default_timeout)
             if res.status_code == 200:
-                return res.json()
+                result = res.json()
+                return result if isinstance(result, list) else result.get("commands", [])
+            agent_logger.error(f"Command poll failed: HTTP {res.status_code}")
             return []
         except Exception as e:
             agent_logger.error(f"Failed to fetch commands: {e}")
             return []
+
+    def complete_command(self, command_id, completed=True):
+        if not self.token and not self.authenticate():
+            return False
+        try:
+            response = requests.post(
+                f"{self.base_url}/api/agent/commands/{command_id}/complete",
+                json={"completed": completed},
+                headers=self._get_headers(),
+                timeout=self.default_timeout,
+            )
+            if response.status_code == 401 and self.authenticate():
+                response = requests.post(
+                    f"{self.base_url}/api/agent/commands/{command_id}/complete",
+                    json={"completed": completed}, headers=self._get_headers(), timeout=self.default_timeout,
+                )
+            return response.status_code == 200
+        except Exception as e:
+            agent_logger.error(f"Failed to complete command {command_id}: {e}")
+            return False

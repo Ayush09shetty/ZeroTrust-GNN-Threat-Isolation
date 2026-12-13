@@ -1,0 +1,17 @@
+{
+  "run_id": "2eb0ef57-c773-4830-ae38-788e88b41bc9",
+  "capture_id": "0b2c491e-a51f-44b6-9f35-da96ea3158ef",
+  "scenario": "automated_http",
+  "capture_seconds": 300.040170465,
+  "packets": 919,
+  "supported_packets": 864,
+  "flows": 71,
+  "complete_windows": 57,
+  "drops": 0,
+  "events": 72,
+  "candidate_windows_without_event_overlap": 0,
+  "wall_minus_monotonic_spread_ms": 0.030848,
+  "external_utc_offset": "unknown",
+  "candidate_status": "unreviewed",
+  "errors": []
+}

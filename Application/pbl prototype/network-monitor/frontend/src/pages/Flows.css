@@ -1,0 +1,754 @@
+/* Flows.css - Humanized, Clean & Professional Network Telemetry Dashboard */
+
+.flows-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   1. Header Section - Calm, restrained & purposeful
+   ========================================================================== */
+.flows-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px;
+  gap: 20px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+
+.flows-header-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.flows-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.flows-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.flows-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Status indicator badge */
+.live-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  padding: 5px 11px;
+  border-radius: 8px;
+  letter-spacing: 0.01em;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #10b981;
+}
+
+.live-dot.paused {
+  background-color: #94a3b8;
+}
+
+.live-dot.pulse {
+  animation: gentle-pulse 2s infinite ease-in-out;
+}
+
+@keyframes gentle-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.15);
+  }
+}
+
+/* Stream Pause/Resume and Sync Buttons */
+.flows-btn-stream,
+.flows-btn-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  transition: all 0.15s ease;
+}
+
+.flows-btn-stream:hover,
+.flows-btn-sync:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.flows-btn-stream.paused {
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.25);
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.flows-btn-sync:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spin-icon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   2. Filter & Search Panel - Humanized, solid, tactile
+   ========================================================================== */
+.flows-control-panel {
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Top search & actions row */
+.flows-search-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.flows-search-input-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 0 12px;
+  height: 38px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.flows-search-input-wrap:focus-within {
+  border-color: #38bdf8;
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.flows-search-icon {
+  color: #64748b;
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+.flows-search-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-family: inherit;
+}
+
+.flows-search-input::placeholder {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.flows-input-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.flows-input-clear:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+}
+
+.flows-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Buttons: Human, solid, no sci-fi glow */
+.flows-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid #0284c7;
+  background: #0284c7;
+  color: #ffffff;
+  transition: background 0.15s ease;
+}
+
+.flows-btn-primary:hover:not(:disabled) {
+  background: #0369a1;
+  border-color: #0369a1;
+}
+
+.flows-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.flows-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-secondary);
+  transition: all 0.15s ease;
+}
+
+.flows-btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* 4-Item Filter Grid: Ergonomic, neat, consistent 36px inputs */
+.flows-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.flows-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.flows-control-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+}
+
+.flows-control-label .label-icon {
+  color: #64748b;
+}
+
+/* Dropdown select */
+.flows-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.flows-select {
+  width: 100%;
+  height: 36px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 7px;
+  padding: 0 32px 0 11px;
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 400;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.flows-select:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.65);
+}
+
+.flows-select:focus {
+  border-color: #38bdf8;
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.flows-select option {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.flows-select-chevron {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  color: #64748b;
+}
+
+/* Input box */
+.flows-input-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 7px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.flows-input-box:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.65);
+}
+
+.flows-input-box:focus-within {
+  border-color: #38bdf8;
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.flows-input {
+  width: 100%;
+  height: 36px;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0 28px 0 11px;
+  color: var(--text-primary);
+  font-size: 0.84rem;
+}
+
+.flows-input.monospace {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.flows-input::placeholder {
+  color: #556277;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+}
+
+.flows-field-clear {
+  position: absolute;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.flows-field-clear:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+}
+
+/* Active Filter Chips: Subtle, calm */
+.flows-active-filters-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.active-filters-label {
+  font-size: 0.72rem;
+  color: #64748b;
+  margin-right: 2px;
+}
+
+.flows-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.flows-chip strong {
+  color: #f1f5f9;
+  font-weight: 500;
+}
+
+.flows-chip:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.25);
+  color: #fca5a5;
+}
+
+.flows-chip:hover strong {
+  color: #fca5a5;
+}
+
+.flows-clear-all-link {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.74rem;
+  padding: 3px 6px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+
+.flows-clear-all-link:hover {
+  color: #f87171;
+}
+
+/* ==========================================================================
+   3. Telemetry Metadata Bar - Calm & compact info strip
+   ========================================================================== */
+.flows-meta-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+  font-size: 0.8rem;
+  color: #64748b;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.flows-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.meta-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.meta-stat strong {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.flows-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stream-badge-toast {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.last-sync-text {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+/* ==========================================================================
+   4. Table Section - Professional, crisp, high legibility
+   ========================================================================== */
+.flows-table-card {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+}
+
+.flows-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.flows-modern-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.flows-modern-table th {
+  background: rgba(15, 23, 42, 0.65);
+  color: #64748b;
+  font-weight: 600;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.flows-modern-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.flows-modern-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.flows-modern-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+/* Wireshark incoming row subtle highlight - gentle, not harsh */
+@keyframes row-arrival-flash {
+  0% {
+    background-color: rgba(56, 189, 248, 0.16);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.flows-modern-table tbody tr.new-flow-row {
+  animation: row-arrival-flash 2.4s ease-out forwards;
+}
+
+/* Monospace IPs */
+.ip-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+}
+
+.ip-clickable {
+  cursor: pointer;
+  padding: 1px 4px;
+  border-radius: 4px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ip-clickable:hover {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+}
+
+.port-badge {
+  font-size: 0.78rem;
+  color: #64748b;
+  font-family: inherit;
+}
+
+/* Calm, tasteful Protocol Badges */
+.protocol-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: opacity 0.12s ease;
+}
+
+.protocol-badge.tcp {
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: #38bdf8;
+}
+
+.protocol-badge.udp {
+  background: rgba(168, 85, 247, 0.1);
+  border: 1px solid rgba(168, 85, 247, 0.22);
+  color: #c084fc;
+}
+
+.protocol-badge.icmp,
+.protocol-badge.other {
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  color: #fbbf24;
+}
+
+.protocol-badge:hover {
+  opacity: 0.85;
+}
+
+.metric-cell {
+  font-variant-numeric: tabular-nums;
+  color: #cbd5e1;
+  font-size: 0.87rem;
+}
+
+.bytes-badge {
+  color: #e2e8f0;
+  font-weight: 500;
+}
+
+.duration-tag {
+  color: #94a3b8;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.timestamp-cell {
+  color: #64748b;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty & Loading states */
+.flows-empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #64748b;
+}
+
+.empty-title {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+.empty-desc {
+  font-size: 0.82rem;
+  max-width: 380px;
+  line-height: 1.5;
+}
+
+.flows-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  gap: 12px;
+  color: #64748b;
+  font-size: 0.84rem;
+}
+
+.simple-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #38bdf8;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .flows-filter-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .flows-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .flows-header-meta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .flows-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flows-search-bar-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

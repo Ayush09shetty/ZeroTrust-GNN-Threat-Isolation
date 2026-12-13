@@ -1,0 +1,30 @@
+{
+  "run_id": "ca62bf2f-af37-4c77-b34b-c2d9b46d6df5",
+  "scenario": "mixed_web_dns",
+  "environment_id": "benign-isolated-ca62bf2f-af37-4c77-b34b-c2d9b46d6df5",
+  "bridge": "zb13eb72",
+  "names": {
+    "bridge": "zb13eb72",
+    "server": "zs13eb72",
+    "monitor": "zm13eb72",
+    "clients": [
+      "z113eb72",
+      "z213eb72",
+      "z313eb72",
+      "z413eb72"
+    ]
+  },
+  "independence": "separately started topology and workload; shared VM and software",
+  "clock": "VM wall and monotonic; external UTC offset unknown",
+  "capture_seconds": 300,
+  "monitor_interface": "zm13eb72-eth0",
+  "mirror_port": "zb13eb72-eth6",
+  "server": "198.18.73.2",
+  "clients": [
+    "198.18.73.10",
+    "198.18.73.11",
+    "198.18.73.12",
+    "198.18.73.13"
+  ],
+  "mirror": "[ca34e544-fbb2-4756-a689-7ec35cdb8ed8]"
+}

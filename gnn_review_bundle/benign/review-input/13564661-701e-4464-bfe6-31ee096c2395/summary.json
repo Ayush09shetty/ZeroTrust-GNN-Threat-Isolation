@@ -1,0 +1,17 @@
+{
+  "run_id": "13564661-701e-4464-bfe6-31ee096c2395",
+  "capture_id": "28af1d32-7932-47c8-ba4c-c4d3f3e9923f",
+  "scenario": "dns_icmp",
+  "capture_seconds": 300.037020292,
+  "packets": 209,
+  "supported_packets": 128,
+  "flows": 62,
+  "complete_windows": 36,
+  "drops": 0,
+  "events": 64,
+  "candidate_windows_without_event_overlap": 0,
+  "wall_minus_monotonic_spread_ms": 0.004367,
+  "external_utc_offset": "unknown",
+  "candidate_status": "unreviewed",
+  "errors": []
+}

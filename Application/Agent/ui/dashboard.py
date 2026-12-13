@@ -2,6 +2,7 @@ import customtkinter as ctk
 import tkinter as tk
 import json
 import threading
+import queue
 from PIL import Image
 import os
 import time
@@ -87,10 +88,10 @@ class LoginFrame(ctk.CTkFrame):
     def _handle_auth_result(self, success, api_key):
         if success:
             try:
-                with open("config.json", "r") as f:
+                with open(self.agent_core.api.config_path, "r") as f:
                     config = json.load(f)
                 config["api_key"] = api_key
-                with open("config.json", "w") as f:
+                with open(self.agent_core.api.config_path, "w") as f:
                     json.dump(config, f, indent=4)
             except:
                 pass
@@ -106,6 +107,8 @@ class MainDashboardFrame(ctk.CTkFrame):
         self.monitor_started_at = None
         self.last_scan_at = None
         self.ui_update_job = None
+        self.log_poll_job = None
+        self.log_queue = queue.Queue()
         
         self.grid_rowconfigure(2, weight=1)
         self.grid_columnconfigure(0, weight=1)
@@ -118,6 +121,7 @@ class MainDashboardFrame(ctk.CTkFrame):
         
         self.init_ui()
         self.schedule_ui_updates()
+        self.poll_log_queue()
         
     def init_ui(self):
         # Header
@@ -175,7 +179,21 @@ class MainDashboardFrame(ctk.CTkFrame):
         self.log_view.configure(state="disabled")
 
     def append_log(self, msg):
-        self.after(0, self._append_log_thread_safe, msg)
+        # Logging originates from packet capture, discovery, and HTTP worker
+        # threads.  Queue it here; only the Tk main loop may touch widgets.
+        self.log_queue.put(msg)
+
+    def poll_log_queue(self):
+        messages = []
+        while len(messages) < 100:
+            try:
+                messages.append(self.log_queue.get_nowait())
+            except queue.Empty:
+                break
+
+        if messages:
+            self._append_log_thread_safe("\n".join(messages))
+        self.log_poll_job = self.after(100, self.poll_log_queue)
         
     def _append_log_thread_safe(self, msg):
         self.log_view.configure(state="normal")
@@ -236,6 +254,9 @@ class MainDashboardFrame(ctk.CTkFrame):
         if self.ui_update_job is not None:
             self.after_cancel(self.ui_update_job)
             self.ui_update_job = None
+        if self.log_poll_job is not None:
+            self.after_cancel(self.log_poll_job)
+            self.log_poll_job = None
         super().destroy()
 
 class AgentDashboard(ctk.CTk):

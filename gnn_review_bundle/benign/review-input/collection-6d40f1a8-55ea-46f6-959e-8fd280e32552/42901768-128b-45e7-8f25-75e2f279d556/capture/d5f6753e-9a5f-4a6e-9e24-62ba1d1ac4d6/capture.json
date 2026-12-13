@@ -1,0 +1,13 @@
+{
+  "id": "d5f6753e-9a5f-4a6e-9e24-62ba1d1ac4d6",
+  "capture_point": "zm850d78-eth0",
+  "environment": "benign-isolated-42901768-128b-45e7-8f25-75e2f279d556",
+  "scenario": "low_background",
+  "requested_seconds": 300,
+  "pcap": "/home/ayush/Downloads/Dilip Code/gnn_review_bundle/benign/collection-6d40f1a8-55ea-46f6-959e-8fd280e32552/42901768-128b-45e7-8f25-75e2f279d556/capture/d5f6753e-9a5f-4a6e-9e24-62ba1d1ac4d6/traffic.pcap",
+  "requested_at_ns": 1797158698700995047,
+  "windows": [],
+  "stopped_ns": 1797158998742722198,
+  "sha256": "e5f2312564d0c0f69528723d114e61b4c2c517a18f6e151b10abe2154b2ebecc",
+  "returncode": 0
+}

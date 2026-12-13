@@ -1,0 +1,30 @@
+{
+  "run_id": "42901768-128b-45e7-8f25-75e2f279d556",
+  "scenario": "low_background",
+  "environment_id": "benign-isolated-42901768-128b-45e7-8f25-75e2f279d556",
+  "bridge": "zb850d78",
+  "names": {
+    "bridge": "zb850d78",
+    "server": "zs850d78",
+    "monitor": "zm850d78",
+    "clients": [
+      "z1850d78",
+      "z2850d78",
+      "z3850d78",
+      "z4850d78"
+    ]
+  },
+  "independence": "separately started topology and workload; shared VM and software",
+  "clock": "VM wall and monotonic; external UTC offset unknown",
+  "capture_seconds": 300,
+  "monitor_interface": "zm850d78-eth0",
+  "mirror_port": "zb850d78-eth6",
+  "server": "198.18.73.2",
+  "clients": [
+    "198.18.73.10",
+    "198.18.73.11",
+    "198.18.73.12",
+    "198.18.73.13"
+  ],
+  "mirror": "[33c35590-52ac-495e-9c82-f38ebef6fcb4]"
+}

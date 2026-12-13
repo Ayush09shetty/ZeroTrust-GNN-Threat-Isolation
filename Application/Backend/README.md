@@ -123,7 +123,19 @@ http://127.0.0.1:8001/docs
 
 - Django handles API routes under `api/auth/`, `api/security/`, and `api/network/`.
 - FastAPI handles `/health` and `/predict` for the Top5 model.
-- The Django app does not directly call the FastAPI model service yet.
+- When traffic logs arrive, Django sends the flow to the FastAPI model service and stores the prediction outcome.
+
+## Real-World Traffic Demo
+
+Use this only on devices and networks you own or are authorized to test.
+
+1. Start PostgreSQL and Neo4j.
+2. Start Django on the laptop that will receive the live traffic.
+3. Start the FastAPI model service on the same laptop, or set `MODEL_SERVICE_URL` if it runs elsewhere.
+4. Install the agent on that laptop and set `Application/Agent/config.json` to point at the Django backend.
+5. Run the agent with administrator/root privileges so Scapy can capture live packets.
+6. Generate traffic from your second device toward the laptop.
+7. Check the dashboard, `NetworkTrafficLog`, and `ThreatAlert` records to confirm the model is classifying the live flows.
 
 ## Model Files Used
 
@@ -139,3 +151,4 @@ If everything is running correctly:
 - `manage.py runserver` prints database connectivity success
 - FastAPI responds on `http://127.0.0.1:8001/health`
 - The model service loads the Top5 artifacts on startup
+- Live traffic logs create prediction-backed alerts when the model classifies a flow as malicious

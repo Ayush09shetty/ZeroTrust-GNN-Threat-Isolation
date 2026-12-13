@@ -1,0 +1,385 @@
+{
+  "bundle_sha256": "e527c641d5bfe68f29cdd902b822ba74e24fc37e1b7c206db0c07fde00e134e6",
+  "proposals": [
+    {
+      "run_id": "4113e41c-d787-4caa-9d39-8524d01c34c7",
+      "scenario": "variable_clients",
+      "original_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "proposed_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14",
+        "198.18.73.15"
+      ],
+      "configured_client_count": 6,
+      "observed_client_addresses_in_pcap": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14",
+        "198.18.73.15"
+      ],
+      "activity_source_addresses": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14",
+        "198.18.73.15"
+      ],
+      "unobserved_configured_addresses": [],
+      "pcap_sha256": "f3cd4dccec90114c8d6eb9632d229e32dea0ca427c05e34b25529eb13f5776fa",
+      "evidence": [
+        "collection/4113e41c-d787-4caa-9d39-8524d01c34c7/environment.json",
+        "collection/4113e41c-d787-4caa-9d39-8524d01c34c7/capture/e7d02fad-0e0f-4309-950f-20bde0d8a18f/traffic.pcap",
+        "collection/4113e41c-d787-4caa-9d39-8524d01c34c7/capture/e7d02fad-0e0f-4309-950f-20bde0d8a18f/events.jsonl"
+      ],
+      "status": "PROPOSED; verify actual interface configuration; no original metadata changed",
+      "basis": "collector configured host addresses as 198.18.73.(10 + client index); topology client names, PCAP and activity logs corroborate where observed"
+    },
+    {
+      "run_id": "428dee16-ee09-4351-b89f-f112e3c67b3f",
+      "scenario": "application_downloads",
+      "original_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "proposed_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12"
+      ],
+      "configured_client_count": 3,
+      "observed_client_addresses_in_pcap": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12"
+      ],
+      "activity_source_addresses": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12"
+      ],
+      "unobserved_configured_addresses": [],
+      "pcap_sha256": "7ca948ddbdccb2b13dad82ad1d25a6400855bfc76a7b9834e8a80afcf34740e3",
+      "evidence": [
+        "collection/428dee16-ee09-4351-b89f-f112e3c67b3f/environment.json",
+        "collection/428dee16-ee09-4351-b89f-f112e3c67b3f/capture/9241e56c-0473-4ae9-b118-777fed6b9285/traffic.pcap",
+        "collection/428dee16-ee09-4351-b89f-f112e3c67b3f/capture/9241e56c-0473-4ae9-b118-777fed6b9285/events.jsonl"
+      ],
+      "status": "PROPOSED; verify actual interface configuration; no original metadata changed",
+      "basis": "collector configured host addresses as 198.18.73.(10 + client index); topology client names, PCAP and activity logs corroborate where observed"
+    },
+    {
+      "run_id": "54644f62-d55d-4828-91a1-72cfb87872fb",
+      "scenario": "multiuser_portal",
+      "original_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "proposed_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14"
+      ],
+      "configured_client_count": 5,
+      "observed_client_addresses_in_pcap": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14"
+      ],
+      "activity_source_addresses": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14"
+      ],
+      "unobserved_configured_addresses": [],
+      "pcap_sha256": "3e12f45caddaf53a7b81e350871fb29febab05ee8e3cd0e65b5ceb4208d79708",
+      "evidence": [
+        "collection/54644f62-d55d-4828-91a1-72cfb87872fb/environment.json",
+        "collection/54644f62-d55d-4828-91a1-72cfb87872fb/capture/7a9eacbf-fa20-4527-826b-28ceb4cd4da9/traffic.pcap",
+        "collection/54644f62-d55d-4828-91a1-72cfb87872fb/capture/7a9eacbf-fa20-4527-826b-28ceb4cd4da9/events.jsonl"
+      ],
+      "status": "PROPOSED; verify actual interface configuration; no original metadata changed",
+      "basis": "collector configured host addresses as 198.18.73.(10 + client index); topology client names, PCAP and activity logs corroborate where observed"
+    },
+    {
+      "run_id": "5852754c-47e9-480c-8ee9-fce47ad73c73",
+      "scenario": "service_checks",
+      "original_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "proposed_clients": [
+        "198.18.73.10",
+        "198.18.73.11"
+      ],
+      "configured_client_count": 2,
+      "observed_client_addresses_in_pcap": [
+        "198.18.73.10",
+        "198.18.73.11"
+      ],
+      "activity_source_addresses": [
+        "198.18.73.10",
+        "198.18.73.11"
+      ],
+      "unobserved_configured_addresses": [],
+      "pcap_sha256": "ac0ec84df339d602c0b8ae89d2eabfed12dd56c178fc6cc92c2191d2830ae845",
+      "evidence": [
+        "collection/5852754c-47e9-480c-8ee9-fce47ad73c73/environment.json",
+        "collection/5852754c-47e9-480c-8ee9-fce47ad73c73/capture/eae4d850-e10e-4ec5-a293-0f3746032074/traffic.pcap",
+        "collection/5852754c-47e9-480c-8ee9-fce47ad73c73/capture/eae4d850-e10e-4ec5-a293-0f3746032074/events.jsonl"
+      ],
+      "status": "PROPOSED; verify actual interface configuration; no original metadata changed",
+      "basis": "collector configured host addresses as 198.18.73.(10 + client index); topology client names, PCAP and activity logs corroborate where observed"
+    },
+    {
+      "run_id": "6acc6315-b3b4-4110-a55e-85225c37fcd1",
+      "scenario": "portal_and_dns",
+      "original_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "proposed_clients": [
+        "198.18.73.10",
+        "198.18.73.11"
+      ],
+      "configured_client_count": 2,
+      "observed_client_addresses_in_pcap": [
+        "198.18.73.10",
+        "198.18.73.11"
+      ],
+      "activity_source_addresses": [
+        "198.18.73.10",
+        "198.18.73.11"
+      ],
+      "unobserved_configured_addresses": [],
+      "pcap_sha256": "a2c62c22551931b3b7482aeeb577589df6eb776166c7dad8a32fa1b103f4ad2f",
+      "evidence": [
+        "collection/6acc6315-b3b4-4110-a55e-85225c37fcd1/environment.json",
+        "collection/6acc6315-b3b4-4110-a55e-85225c37fcd1/capture/9037f433-7cfd-48b8-a9b1-8d64e943bea8/traffic.pcap",
+        "collection/6acc6315-b3b4-4110-a55e-85225c37fcd1/capture/9037f433-7cfd-48b8-a9b1-8d64e943bea8/events.jsonl"
+      ],
+      "status": "PROPOSED; verify actual interface configuration; no original metadata changed",
+      "basis": "collector configured host addresses as 198.18.73.(10 + client index); topology client names, PCAP and activity logs corroborate where observed"
+    },
+    {
+      "run_id": "a18749de-a2ec-4a8c-bb3d-fff16079a00c",
+      "scenario": "mixed_applications",
+      "original_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "proposed_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "configured_client_count": 4,
+      "observed_client_addresses_in_pcap": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "activity_source_addresses": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "unobserved_configured_addresses": [],
+      "pcap_sha256": "caa40639f72819fe7eee16bc32297a30d74aea0fa77996a074aefe34070aa688",
+      "evidence": [
+        "collection/a18749de-a2ec-4a8c-bb3d-fff16079a00c/environment.json",
+        "collection/a18749de-a2ec-4a8c-bb3d-fff16079a00c/capture/72f79a6e-6031-4663-947f-9ed04b92c0ae/traffic.pcap",
+        "collection/a18749de-a2ec-4a8c-bb3d-fff16079a00c/capture/72f79a6e-6031-4663-947f-9ed04b92c0ae/events.jsonl"
+      ],
+      "status": "PROPOSED; verify actual interface configuration; no original metadata changed",
+      "basis": "collector configured host addresses as 198.18.73.(10 + client index); topology client names, PCAP and activity logs corroborate where observed"
+    },
+    {
+      "run_id": "a6fe1585-7e21-4205-853c-eaabdf25a646",
+      "scenario": "two_services",
+      "original_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "proposed_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14"
+      ],
+      "configured_client_count": 5,
+      "observed_client_addresses_in_pcap": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14"
+      ],
+      "activity_source_addresses": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14"
+      ],
+      "unobserved_configured_addresses": [],
+      "pcap_sha256": "fb3e197e43f78f2b4af16f9395e10395ea3fd643fba9789e3d5fae71ece116da",
+      "evidence": [
+        "collection/a6fe1585-7e21-4205-853c-eaabdf25a646/environment.json",
+        "collection/a6fe1585-7e21-4205-853c-eaabdf25a646/capture/e6d4406a-78ac-45e4-b7cb-44cfc778f45b/traffic.pcap",
+        "collection/a6fe1585-7e21-4205-853c-eaabdf25a646/capture/e6d4406a-78ac-45e4-b7cb-44cfc778f45b/events.jsonl"
+      ],
+      "status": "PROPOSED; verify actual interface configuration; no original metadata changed",
+      "basis": "collector configured host addresses as 198.18.73.(10 + client index); topology client names, PCAP and activity logs corroborate where observed"
+    },
+    {
+      "run_id": "c5709e95-f17d-4178-b86b-f96c51a080ee",
+      "scenario": "dns_and_files",
+      "original_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "proposed_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "configured_client_count": 4,
+      "observed_client_addresses_in_pcap": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "activity_source_addresses": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "unobserved_configured_addresses": [],
+      "pcap_sha256": "bd8a3c788270e3b83f7944ff1badd3718fb07ee40f0ca2105043d7c80020386f",
+      "evidence": [
+        "collection/c5709e95-f17d-4178-b86b-f96c51a080ee/environment.json",
+        "collection/c5709e95-f17d-4178-b86b-f96c51a080ee/capture/a712adb2-663c-480c-bc21-1c4db128377e/traffic.pcap",
+        "collection/c5709e95-f17d-4178-b86b-f96c51a080ee/capture/a712adb2-663c-480c-bc21-1c4db128377e/events.jsonl"
+      ],
+      "status": "PROPOSED; verify actual interface configuration; no original metadata changed",
+      "basis": "collector configured host addresses as 198.18.73.(10 + client index); topology client names, PCAP and activity logs corroborate where observed"
+    },
+    {
+      "run_id": "d4c4dfbe-2a07-416c-b004-d2d66a3acf6f",
+      "scenario": "bursty_users",
+      "original_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "proposed_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14",
+        "198.18.73.15"
+      ],
+      "configured_client_count": 6,
+      "observed_client_addresses_in_pcap": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14",
+        "198.18.73.15"
+      ],
+      "activity_source_addresses": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13",
+        "198.18.73.14",
+        "198.18.73.15"
+      ],
+      "unobserved_configured_addresses": [],
+      "pcap_sha256": "f5e642280ea95943d4fa98a30b274820672a0f6cf1137ea09175e5d85a1124dd",
+      "evidence": [
+        "collection/d4c4dfbe-2a07-416c-b004-d2d66a3acf6f/environment.json",
+        "collection/d4c4dfbe-2a07-416c-b004-d2d66a3acf6f/capture/510f0b02-ccc3-4e82-b306-1fe9369ea1c7/traffic.pcap",
+        "collection/d4c4dfbe-2a07-416c-b004-d2d66a3acf6f/capture/510f0b02-ccc3-4e82-b306-1fe9369ea1c7/events.jsonl"
+      ],
+      "status": "PROPOSED; verify actual interface configuration; no original metadata changed",
+      "basis": "collector configured host addresses as 198.18.73.(10 + client index); topology client names, PCAP and activity logs corroborate where observed"
+    },
+    {
+      "run_id": "e764df17-d6c2-4570-b5ca-9515a290fd48",
+      "scenario": "background_mix",
+      "original_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12",
+        "198.18.73.13"
+      ],
+      "proposed_clients": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12"
+      ],
+      "configured_client_count": 3,
+      "observed_client_addresses_in_pcap": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12"
+      ],
+      "activity_source_addresses": [
+        "198.18.73.10",
+        "198.18.73.11",
+        "198.18.73.12"
+      ],
+      "unobserved_configured_addresses": [],
+      "pcap_sha256": "d72de8df434ea68c2f67324158d799be85ffa855c0f304c0debcf1f3b1364805",
+      "evidence": [
+        "collection/e764df17-d6c2-4570-b5ca-9515a290fd48/environment.json",
+        "collection/e764df17-d6c2-4570-b5ca-9515a290fd48/capture/4ff9b665-8eb4-4a6c-b2ef-bfdbd0aefc72/traffic.pcap",
+        "collection/e764df17-d6c2-4570-b5ca-9515a290fd48/capture/4ff9b665-8eb4-4a6c-b2ef-bfdbd0aefc72/events.jsonl"
+      ],
+      "status": "PROPOSED; verify actual interface configuration; no original metadata changed",
+      "basis": "collector configured host addresses as 198.18.73.(10 + client index); topology client names, PCAP and activity logs corroborate where observed"
+    }
+  ]
+}

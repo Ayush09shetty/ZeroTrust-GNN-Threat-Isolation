@@ -1,0 +1,30 @@
+{
+  "run_id": "f337e851-38b3-415a-af28-df8782454e1d",
+  "scenario": "ordinary_web",
+  "environment_id": "benign-isolated-f337e851-38b3-415a-af28-df8782454e1d",
+  "bridge": "zb8071f8",
+  "names": {
+    "bridge": "zb8071f8",
+    "server": "zs8071f8",
+    "monitor": "zm8071f8",
+    "clients": [
+      "z18071f8",
+      "z28071f8",
+      "z38071f8",
+      "z48071f8"
+    ]
+  },
+  "independence": "separately started topology and workload; shared VM and software",
+  "clock": "VM wall and monotonic; external UTC offset unknown",
+  "capture_seconds": 300,
+  "monitor_interface": "zm8071f8-eth0",
+  "mirror_port": "zb8071f8-eth6",
+  "server": "198.18.73.2",
+  "clients": [
+    "198.18.73.10",
+    "198.18.73.11",
+    "198.18.73.12",
+    "198.18.73.13"
+  ],
+  "mirror": "[fa38e6b3-8f7e-4b7a-a08a-26edb5134f67]"
+}

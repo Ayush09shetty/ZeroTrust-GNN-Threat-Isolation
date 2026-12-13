@@ -1,0 +1,30 @@
+{
+  "run_id": "6d600220-1363-423b-aa7a-ee7bb16f72bd",
+  "scenario": "health_checks",
+  "environment_id": "benign-isolated-6d600220-1363-423b-aa7a-ee7bb16f72bd",
+  "bridge": "zb6c15bc",
+  "names": {
+    "bridge": "zb6c15bc",
+    "server": "zs6c15bc",
+    "monitor": "zm6c15bc",
+    "clients": [
+      "z16c15bc",
+      "z26c15bc",
+      "z36c15bc",
+      "z46c15bc"
+    ]
+  },
+  "independence": "separately started topology and workload; shared VM and software",
+  "clock": "VM wall and monotonic; external UTC offset unknown",
+  "capture_seconds": 300,
+  "monitor_interface": "zm6c15bc-eth0",
+  "mirror_port": "zb6c15bc-eth6",
+  "server": "198.18.73.2",
+  "clients": [
+    "198.18.73.10",
+    "198.18.73.11",
+    "198.18.73.12",
+    "198.18.73.13"
+  ],
+  "mirror": "[02d2f257-68e7-4cbd-8ad0-907b72c221b6]"
+}

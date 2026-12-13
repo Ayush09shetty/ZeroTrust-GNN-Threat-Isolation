@@ -1,0 +1,30 @@
+{
+  "run_id": "7a3e656a-5ccf-4b43-aae4-7d931dc494a4",
+  "scenario": "file_transfers",
+  "environment_id": "benign-isolated-7a3e656a-5ccf-4b43-aae4-7d931dc494a4",
+  "bridge": "zb063198",
+  "names": {
+    "bridge": "zb063198",
+    "server": "zs063198",
+    "monitor": "zm063198",
+    "clients": [
+      "z1063198",
+      "z2063198",
+      "z3063198",
+      "z4063198"
+    ]
+  },
+  "independence": "separately started topology and workload; shared VM and software",
+  "clock": "VM wall and monotonic; external UTC offset unknown",
+  "capture_seconds": 300,
+  "monitor_interface": "zm063198-eth0",
+  "mirror_port": "zb063198-eth6",
+  "server": "198.18.73.2",
+  "clients": [
+    "198.18.73.10",
+    "198.18.73.11",
+    "198.18.73.12",
+    "198.18.73.13"
+  ],
+  "mirror": "[ee42e653-0796-44c3-8708-2d8f25ce569a]"
+}

@@ -1,4 +1,4 @@
-from scapy.all import sniff, IP, TCP, UDP
+from scapy.all import sniff, conf, IP, TCP, UDP
 import threading
 from utils.logger import agent_logger
 
@@ -7,6 +7,10 @@ class PacketSniffer:
         self.raw_queue = raw_queue
         self.stop_event = threading.Event()
         self.thread = None
+        try:
+            self.interface = getattr(conf.iface, "name", None) or getattr(conf.iface, "description", None) or "Wi-Fi"
+        except Exception:
+            self.interface = "Wi-Fi"
 
     def _packet_handler(self, packet):
         if IP in packet:
@@ -47,10 +51,11 @@ class PacketSniffer:
                 "tcp_flags": tcp_flags,
                 "tcp_window": tcp_window,
                 "payload_len": payload_len,
+                "interface": self.interface,
             })
 
     def start(self):
-        agent_logger.info("Starting packet sniffer...")
+        agent_logger.info(f"Starting packet sniffer on interface: {self.interface}...")
         def sniffer_loop():
             # In a real environment, you might want to specify interface or filter
             sniff(prn=self._packet_handler, store=False, stop_filter=lambda x: self.stop_event.is_set())

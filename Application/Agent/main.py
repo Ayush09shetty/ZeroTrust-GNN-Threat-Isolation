@@ -5,7 +5,6 @@ from collections import deque
 import customtkinter as ctk
 from ui.dashboard import AgentDashboard
 from api_client.client import APIClient
-from discovery.scanner import DeviceScanner
 from packet_capture.sniffer import PacketSniffer
 from flow_processor.aggregator import FlowAggregator
 from command_handler.executor import CommandExecutor
@@ -30,11 +29,16 @@ class UILogHandler(logging.Handler):
 class AgentCore:
     def __init__(self):
         self.api     = APIClient()
-        self.scanner = DeviceScanner(self.api)
+        if self.api.config.get("discovery_mode") == "mininet":
+            from discovery.mininet import MininetScanner
+            self.scanner = MininetScanner(self.api)
+        else:
+            from discovery.scanner import DeviceScanner
+            self.scanner = DeviceScanner(self.api)
         self.raw_queue = deque()
         self.sniffer = PacketSniffer(self.raw_queue)
         self.aggregator = FlowAggregator(self.raw_queue, self.api, interval=FLOW_AGGREGATION_INTERVAL)
-        self.executor = CommandExecutor(self.api)
+        self.executor = CommandExecutor(self.api, topology_scanner=self.scanner if self.api.config.get("discovery_mode") == "mininet" else None)
         self.running = False
 
     def start_all(self, skip_auth=False):
@@ -60,6 +64,7 @@ class AgentCore:
         self.sniffer.stop()
         self.aggregator.stop()
         self.executor.stop()
+        self.scanner.stop_periodic_scan()
         self.running = False
         agent_logger.info("Agent stopped.")
 

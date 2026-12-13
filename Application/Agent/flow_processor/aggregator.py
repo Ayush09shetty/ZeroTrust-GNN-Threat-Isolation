@@ -37,6 +37,7 @@ class FlowAggregator:
     def _new_flow_state(self, pkt):
         ts = float(pkt["timestamp"])
         return {
+            "interface": pkt.get("interface", "Wi-Fi"),
             "src_ip": pkt["src_ip"],
             "dst_ip": pkt["dst_ip"],
             "src_port": int(pkt.get("src_port", 0)),
@@ -238,6 +239,7 @@ class FlowAggregator:
         bwd_avg_bulk_rate = float(bwd_bulk["bytes"]) / float(bwd_bulk["duration"]) if bwd_bulk["duration"] > 0 else 0.0
 
         payload = {
+            "interface": flow.get("interface", "Wi-Fi"),
             "src_ip": flow["src_ip"],
             "dst_ip": flow["dst_ip"],
             "protocol": str(flow["protocol_num"]),
@@ -354,8 +356,8 @@ class FlowAggregator:
 
         payload = [self._flow_to_payload(flow) for flow in expired_flows]
         if payload:
-            agent_logger.info(f"{len(payload)} traffic flow logs sent to backend")
-            self.api_client.post_traffic_logs(payload)
+            if self.api_client.post_traffic_logs(payload):
+                agent_logger.info(f"{len(payload)} traffic flow logs accepted by backend")
 
     def _flush_all_and_send(self):
         if not self.active_flows:
@@ -363,8 +365,8 @@ class FlowAggregator:
         payload = [self._flow_to_payload(flow) for flow in self.active_flows.values()]
         self.active_flows.clear()
         if payload:
-            agent_logger.info(f"{len(payload)} traffic flow logs sent to backend (final flush)")
-            self.api_client.post_traffic_logs(payload)
+            if self.api_client.post_traffic_logs(payload):
+                agent_logger.info(f"{len(payload)} traffic flow logs accepted by backend (final flush)")
 
     def start(self):
         if self.running:

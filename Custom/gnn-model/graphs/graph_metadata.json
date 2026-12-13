@@ -1,0 +1,56 @@
+{
+  "class_names": [
+    "BENIGN",
+    "RECONNAISSANCE",
+    "BRUTE_FORCE",
+    "DOS",
+    "WEB_ATTACK",
+    "LATERAL_MOVEMENT"
+  ],
+  "class_mapping": {
+    "BENIGN": 0,
+    "RECONNAISSANCE": 1,
+    "BRUTE_FORCE": 2,
+    "DOS": 3,
+    "WEB_ATTACK": 4,
+    "LATERAL_MOVEMENT": 5
+  },
+  "edge_features": [
+    "source_port",
+    "destination_port",
+    "flow_duration",
+    "total_packets",
+    "total_bytes",
+    "forward_packets",
+    "backward_packets",
+    "forward_bytes",
+    "backward_bytes",
+    "packets_per_sec",
+    "bytes_per_sec",
+    "tcp_syn",
+    "tcp_ack",
+    "tcp_fin",
+    "icmp_requests",
+    "icmp_replies",
+    "http_requests",
+    "http_get_requests",
+    "http_unique_methods",
+    "avg_uri_length",
+    "max_uri_length",
+    "ssh_connections",
+    "unique_source_ports"
+  ],
+  "node_features": [
+    "degree",
+    "in_degree",
+    "out_degree",
+    "total_packets",
+    "total_bytes",
+    "connections",
+    "unique_destinations",
+    "unique_sources",
+    "unique_ports"
+  ],
+  "num_graphs": 35,
+  "dataset_rows": 2605
+}

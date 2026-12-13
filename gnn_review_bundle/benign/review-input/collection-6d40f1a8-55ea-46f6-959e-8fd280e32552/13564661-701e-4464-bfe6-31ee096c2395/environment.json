@@ -1,0 +1,30 @@
+{
+  "run_id": "13564661-701e-4464-bfe6-31ee096c2395",
+  "scenario": "dns_icmp",
+  "environment_id": "benign-isolated-13564661-701e-4464-bfe6-31ee096c2395",
+  "bridge": "zb9878f7",
+  "names": {
+    "bridge": "zb9878f7",
+    "server": "zs9878f7",
+    "monitor": "zm9878f7",
+    "clients": [
+      "z19878f7",
+      "z29878f7",
+      "z39878f7",
+      "z49878f7"
+    ]
+  },
+  "independence": "separately started topology and workload; shared VM and software",
+  "clock": "VM wall and monotonic; external UTC offset unknown",
+  "capture_seconds": 300,
+  "monitor_interface": "zm9878f7-eth0",
+  "mirror_port": "zb9878f7-eth6",
+  "server": "198.18.73.2",
+  "clients": [
+    "198.18.73.10",
+    "198.18.73.11",
+    "198.18.73.12",
+    "198.18.73.13"
+  ],
+  "mirror": "[d48f587b-4348-47e9-bf09-9b47d80957ff]"
+}

@@ -1,0 +1,44 @@
+{
+  "train_experiments": [
+    "BF_001",
+    "BF_003",
+    "BF_005",
+    "DOS_001",
+    "DOS_002",
+    "DOS_004",
+    "DOS_005",
+    "DOS_006",
+    "DOS_008",
+    "LAT_001",
+    "LAT_002",
+    "LAT_003",
+    "LAT_004",
+    "LAT_007",
+    "RECON_001",
+    "RECON_002",
+    "RECON_004",
+    "RECON_007",
+    "WEB_003",
+    "WEB_004",
+    "users_benign"
+  ],
+  "validation_experiments": [
+    "BF_004",
+    "DOS_009",
+    "LAT_005",
+    "RECON_003",
+    "RECON_005",
+    "WEB_001",
+    "dmz_benign"
+  ],
+  "test_experiments": [
+    "BF_002",
+    "DOS_003",
+    "DOS_007",
+    "LAT_006",
+    "RECON_006",
+    "WEB_002",
+    "servers_benign"
+  ],
+  "device": "cpu"
+}

@@ -140,6 +140,8 @@ class HealthResponse(BaseModel):
     status: str
     classes: List[str]
     device: str
+    temporal_gnn_enabled: bool = False
+    temporal_classes: List[str] = []
 
 
 @dataclass

@@ -26,6 +26,7 @@ htmlcov/
 .env
 .env.*
 *.log
+/Application/Agent/config.json
 
 # Django / SQLite runtime files
 db.sqlite3
@@ -40,6 +41,20 @@ Application/Agent/venv/
 
 # Dataset
 Dataset/
+
+# Research materials
+/Research Paper/
+/research_evaluation/
+/research_evaluation.zip
+
+# Generated network captures and flow datasets
+Custom/zaso-dataset/captures/
+Custom/zaso-dataset/flows/*.csv
+Custom/zaso-dataset/csv
+
+# Virtual machine image
+zaso-vm-20261213-v1/
+zaso-vm-20261213-v1.zip
 
 # Python cache
 __pycache__/
